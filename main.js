@@ -3,80 +3,48 @@ document.addEventListener('DOMContentLoaded', () => {
     // 現在のURLに '/news/' が含まれているか判定し、基準となるパスを決める
     const basePath = window.location.pathname.includes('/news/') ? '../' : './';
 
-    // ヘッダーの読み込み
-    fetch(basePath + 'header.html')
+    // ヘッダー・フッターの読み込み（newsフォルダのページでは、リンクと画像のパスを1階層上に書き換える）
+    const loadPartial = (file, id) => fetch(basePath + file)
         .then(response => response.text())
         .then(data => {
-            // newsフォルダから読み込んだ場合はパスを1階層上に書き換える
             if (basePath === '../') {
-                data = data.replace(/href="([^"]*\.html)"/g, 'href="../$1"');
-                data = data.replace(/src="img\//g, 'src="../img/');
-                data = data.replace(/src="logo\//g, 'src="../logo/');
+                data = data.replace(/href="([^"#:]*\.html)"/g, 'href="../$1"')
+                           .replace(/src="(img|logo)\//g, 'src="../$1/');
             }
-
-            const headerPlaceholder = document.getElementById('header-placeholder');
-            if (headerPlaceholder) {
-                headerPlaceholder.innerHTML = data;
-
-                // ===== 現在のページに合わせてナビゲーションをハイライトする処理 =====
-                
-                // 現在のURLからファイル名を取得（例: "about-biomod.html"）
-                // フォルダパス等で終わっている場合は "index.html" をデフォルトとする
-                const currentPath = window.location.pathname;
-                const currentPage = currentPath.substring(currentPath.lastIndexOf('/') + 1) || 'index.html';
-
-                // ヘッダー内のすべてのリンク（.nav-link）を取得
-                const navLinks = headerPlaceholder.querySelectorAll('.nav-link');
-                
-                // ダーク/ライト切り替えボタンを有効化
-                setupThemeToggle(headerPlaceholder.querySelector('#theme-toggle'));
-
-                // ナビバーの実際の高さを --nav-h に反映（リンクが折り返して段数が増えても本文が隠れないように）
-                const nav = headerPlaceholder.querySelector('nav');
-                if (nav && 'ResizeObserver' in window) {
-                    new ResizeObserver(() => {
-                        document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
-                    }).observe(nav);
-                }
-
-                // スクロールしたらヘッダーをガラス風に（トップページでは最上部だけ透明）
-                if (nav) {
-                    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
-                    onScroll();
-                    window.addEventListener('scroll', onScroll, { passive: true });
-                }
-
-                navLinks.forEach(link => {
-                    // まず、初期状態として設定されている可能性のある active クラスをすべて外す
-                    link.classList.remove('active');
-                    
-                    // リンク先のhref属性からファイル名のみを抽出
-                    const href = link.getAttribute('href');
-                    const linkPage = href.substring(href.lastIndexOf('/') + 1);
-
-                    // 現在のファイル名とリンク先のファイル名が一致していれば active を付与
-                    if (currentPage === linkPage) {
-                        link.classList.add('active');
-                    }
-                });
-            }
+            const placeholder = document.getElementById(id);
+            if (placeholder) placeholder.innerHTML = data;
+            return placeholder;
         });
 
-    // フッターの読み込み
-    fetch(basePath + 'footer.html')
-        .then(response => response.text())
-        .then(data => {
-            // ヘッダーと同様に、newsフォルダから読み込んだ場合はパスを1階層上に書き換える
-            if (basePath === '../') {
-                data = data.replace(/href="([^"]*\.html)"/g, 'href="../$1"');
-                data = data.replace(/src="img\//g, 'src="../img/');
+    loadPartial('header.html', 'header-placeholder').then(header => {
+        if (!header) return;
+
+        // ダーク/ライト切り替えボタンを有効化
+        setupThemeToggle(header.querySelector('#theme-toggle'));
+
+        const nav = header.querySelector('nav');
+        if (nav) {
+            // ナビバーの実際の高さを --nav-h に反映（リンクが折り返して段数が増えても本文が隠れないように）
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(() => {
+                    document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+                }).observe(nav);
             }
-            
-            const footerPlaceholder = document.getElementById('footer-placeholder');
-            if (footerPlaceholder) {
-                footerPlaceholder.innerHTML = data;
-            }
+            // スクロールしたらヘッダーをガラス風に（トップページでは最上部だけ透明）
+            const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+        }
+
+        // 現在のページのリンクをハイライト（フォルダで終わるURLは index.html とみなす）
+        const currentPath = window.location.pathname;
+        const currentPage = currentPath.substring(currentPath.lastIndexOf('/') + 1) || 'index.html';
+        header.querySelectorAll('.nav-link').forEach(link => {
+            const href = link.getAttribute('href');
+            link.classList.toggle('active', href.substring(href.lastIndexOf('/') + 1) === currentPage);
         });
+    });
+    loadPartial('footer.html', 'footer-placeholder');
 
     // スクロールアニメーション
     const sections = document.querySelectorAll('.fade-in-section');
@@ -123,6 +91,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
     try { saved = localStorage.getItem(THEME_KEY); } catch (err) { /* 無視 */ }
     if (!saved) applyTheme(e.matches ? 'dark' : 'light');
 });
+
 // ===== メッセージウィンドウ（RPG風のセリフ送り）とキャラクターのポーズ =====
 // data-typing を付けたウィンドウの中の <ol class="msg-lines"> のセリフを順番に表示する。
 // ・文字は1文字ずつ表示（動きを減らす設定の人には全文を一度に表示）
@@ -307,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (e.isIntersecting) { e.target.classList.add('is-in'); staggerIO.unobserve(e.target); }
             });
         }, { threshold: 0.15 });
-        document.querySelectorAll('.stagger, .member-grid, .sns-row, .feature-meta, .team-steps, .cal-items').forEach(el => {
+        document.querySelectorAll('.stagger, .member-grid, .sns-row, .team-steps, .cal-items').forEach(el => {
             el.classList.add('stagger');
             [...el.children].forEach((c, i) => c.style.setProperty('--i', i));
             if (reduce) el.classList.add('is-in'); else staggerIO.observe(el);

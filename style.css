@@ -11,24 +11,13 @@ body { padding-top: var(--nav-h); }
 
 /* メインブランドカラー */
 .bg-custom-blue { background-color: #1c3177; }
-.text-custom-blue { color: #1c3177; }
-.custom-link { color: #1c3177; text-decoration: underline; }
-.custom-link:hover { color: #7f96c2; }
-.sns-logo-link:hover img { transform: scale(1.1); }
+.custom-link { text-decoration: underline; }
 
 /* カテゴリバッジの色：サブカラー */
 .badge-custom-sub { background-color: #7f96c2; color: white; }
 
 /* ニュース一行全体のリンクデザイン */
-.news-item {
-    text-decoration: none;
-    color: #212529;
-    transition: background-color 0.2s, color 0.2s;
-}
-.news-item:hover {
-    background-color: #f8f9fa;
-    color: #1c3177;
-}
+.news-item { text-decoration: none; }
 .news-item:hover .news-arrow {
     transform: translateX(5px);
 }
@@ -53,9 +42,6 @@ body { padding-top: var(--nav-h); }
     transform: translateY(0);
 }
 
-
-
-
 /* =========================================
    各ページ固有のスタイル
    ========================================= */
@@ -77,72 +63,16 @@ body { padding-top: var(--nav-h); }
     to { opacity: 1; transform: scale(1); }
 }
 
-/* =========================================
-   トップページ レイアウト調整スタイル
-   ========================================= */
-
-/* 各セクションの上下パディング（my-blockの代わりに使用） */
+/* 各セクションの上下パディング */
 .section-padding {
     padding-top: 100px;
     padding-bottom: 100px;
 }
 
-/* 文字間隔の広がり（見出し上の英字用） */
-.tracking-widest {
-    letter-spacing: 0.15em;
-}
+/* スムーススクロール */
+html { scroll-behavior: smooth; }
 
-/* PCサイズ時の縦区切り線 */
-@media (min-width: 768px) {
-    .border-end-md {
-        border-right: 3px solid #1c3177 !important;
-    }
-}
-
-/* SOCIAL MEDIA セクションのアイコンスタイル */
-.sns-card img {
-    width: 75px;
-    height: 75px;
-    object-fit: cover;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.sns-card:hover img {
-    transform: translateY(-5px) scale(1.08);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
-}
-
-/* --- about-biomod.html 固有 --- */
-.text-custom-sub { color: #7f96c2; }
-.border-custom-sub { border-color: #7f96c2 !important; }
-
-
-/* --- contact.html 固有 --- */
-.btn-custom-contact {
-    border: 2px solid #7f96c2;
-    color: #1c3177;
-    transition: all 0.3s ease;
-}
-.btn-custom-contact:hover {
-    background-color: #1c3177;
-    border-color: #1c3177;
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* 無効だったプロパティを修正 */
-}
-
-
-
-/* =========================================
-   フッターデザイン
-   ========================================= */
-
-/* スムーススクロールの設定（ページ全体に適用） */
-html {
-    scroll-behavior: smooth;
-}
-
-/* フッターのリンクホバー時アニメーション（修正版） */
+/* フッターのリンクホバー時アニメーション */
 .footer-link {
     display: inline-block; /* 動きを安定させ、transformを有効にするため追加 */
     transition: color 0.2s, transform 0.2s;
@@ -151,15 +81,6 @@ html {
     color: #7f96c2 !important;
     transform: translateX(6px); /* padding-left の代わりに、右方向へ6px移動させる */
 }
-
-/* Back to top テキストリンクのホバー設定 */
-.back-to-top-text {
-    transition: color 0.3s ease;
-}
-.back-to-top-text:hover {
-    color: #ffffff !important;
-}
-
 
 /* =========================================
    ダークモード / ライトモード
@@ -184,7 +105,6 @@ html {
 .text-custom-blue { color: var(--brand-text); }
 .custom-link { color: var(--brand-text); }
 .custom-link:hover { color: var(--brand-text-hover); }
-.btn-custom-contact { color: var(--brand-text); }
 .news-item { color: var(--bs-body-color); }
 .news-item:hover { background-color: var(--site-bg-alt); color: var(--brand-text); }
 
@@ -192,7 +112,6 @@ html {
 [data-bs-theme="dark"] .bg-white { background-color: var(--site-bg) !important; }
 [data-bs-theme="dark"] .bg-light { background-color: var(--site-bg-alt) !important; }
 [data-bs-theme="dark"] .text-dark { color: var(--bs-body-color) !important; }
-[data-bs-theme="dark"] footer.bg-dark { background-color: #0b0d10 !important; }
 [data-bs-theme="dark"] .btn-outline-primary.text-custom-blue:hover { color: #fff; }
 
 /* 切り替え時に色をなめらかに変化させる */
@@ -236,9 +155,6 @@ body, section, article, .news-item {
 [data-bs-theme="dark"] .theme-toggle .icon-sun { display: block; }
 [data-bs-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
-/* 透過背景に濃い文字が入った図版は、ダーク時も明るい下地を敷いて読めるようにする */
-[data-bs-theme="dark"] .img-on-light { background-color: #f1f3f7; }
-
 /* ヘッダーのページリンク */
 @media (min-width: 992px) {
     .site-nav { margin-left: auto; }
@@ -268,56 +184,12 @@ body, section, article, .news-item {
 }
 .news-content img { max-width: 100%; height: auto; }
 
-
-
 /* =========================================
    activity.html 固有
    ========================================= */
 
-/* 番号付きの見出し（01 / 02） */
-.activity-heading {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--bs-border-color);
-}
-.activity-num {
-    font-size: 2.6rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--brand-text);
-    opacity: 0.25;
-    letter-spacing: 0.02em;
-}
-
 /* 班の紹介 */
 .team-row { margin-bottom: 72px; }
-.team-visual {
-    aspect-ratio: 4 / 3;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    overflow: hidden;
-    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
-}
-.team-visual-label {
-    font-size: clamp(1.8rem, 5vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: 0.12em;
-}
-.team-visual-sub {
-    font-size: 0.85rem;
-    letter-spacing: 0.15em;
-    opacity: 0.8;
-}
-.team-visual-wet     { background: #1c3177; }
-.team-visual-dry     { background: #2c4a9a; }
-.team-visual-wiki    { background: #3b5fb0; }
-.team-visual-youtube { background: #1c3177; }
 
 /* 年度切り替えタブ */
 .year-tabs { gap: 8px; }
@@ -475,32 +347,6 @@ body, section, article, .news-item {
 /* ジャンプ先が固定ヘッダーに隠れないように */
 .team-row, #calendar { scroll-margin-top: calc(var(--nav-h) + 24px); }
 
-/* トップページの班タイル */
-.team-tile {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    aspect-ratio: 1 / 1;
-    border-radius: 12px;
-    padding: 16px;
-    color: #fff;
-    text-decoration: none;
-    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.team-tile:hover {
-    color: #fff;
-    transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-}
-.team-tile-label {
-    font-size: clamp(1.1rem, 3.2vw, 1.6rem);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-}
-.team-tile-sub { font-size: 0.8rem; opacity: 0.85; }
-
 /* ===== BIOMOD公式ホームページへの案内 ===== */
 .score-badge {
     display: inline-block; margin-left: .5em; padding: .1em .6em;
@@ -588,7 +434,6 @@ body, section, article, .news-item {
     }
     .site-nav .nav-link::after { left: 5px; right: 5px; }
 }
-
 
 /* =====================================================================
    デザイン刷新（Science Blue #1c3177 / サブカラー #7f96c2 をベースに）
@@ -766,13 +611,6 @@ body {
     background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
     box-shadow: var(--shadow-md);
 }
-/* 写真に重ねる飾り枠（右下にずらした細い枠） */
-.photo-frame { position: relative; isolation: isolate; }
-.photo-frame::before {
-    content: ""; position: absolute; z-index: -1; inset: 18px -18px -18px 18px;
-    border: 1.5px solid var(--sub); border-radius: 22px; opacity: .6;
-}
-.photo-frame img { border-radius: 20px; box-shadow: var(--shadow-lg); display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- トップのメインビジュアル ---------- */
 .hero {
@@ -802,7 +640,6 @@ body {
 .hero-title .accent {
     color: var(--sub-soft);
 }
-.hero-lead { max-width: 560px; font-size: 1.05rem; line-height: 2; color: rgba(255,255,255,0.85); margin-bottom: 2.4rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 /* 下部の実績カード */
 .hero-stats {
@@ -861,8 +698,6 @@ body {
 .award-medal.bronze { --medal: var(--bronze); --medal-light: var(--bronze-light); color: var(--bronze-light); }
 .award-medal.next { --medal: var(--sub); --medal-light: #fff; color: var(--sub-soft); }
 .award-card.is-gold { background: rgba(232,207,134,0.1); border-color: rgba(232,207,134,0.45); }
-.award-title { font-weight: 700; font-size: .98rem; line-height: 1.6; margin: 0 0 6px; }
-.award-note { font-size: .82rem; color: rgba(255,255,255,0.7); line-height: 1.7; margin: 0; }
 @media (max-width: 991.98px) { .award-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 575.98px) { .award-grid { grid-template-columns: 1fr; } }
 
@@ -892,36 +727,9 @@ body {
 .mosaic > :first-child { grid-row: 1 / 3; }
 .mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-md); }
 .mosaic-wrap { position: relative; }
-.mosaic-badge {
-    position: absolute; left: -22px; bottom: -22px; z-index: 2;
-    width: 132px; height: 132px; border-radius: 50%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    color: #fff; background: var(--sb);
-    box-shadow: var(--shadow-lg), 0 0 0 8px var(--surface);
-}
-.mosaic-badge b { font-family: var(--ff-en); font-size: 2.2rem; line-height: 1; font-weight: 800; }
-.mosaic-badge span { font-size: .72rem; letter-spacing: .08em; margin-top: 4px; line-height: 1.4; }
 @media (max-width: 767.98px) {
     .mosaic { height: 340px; }
-    .mosaic-badge { width: 104px; height: 104px; left: 8px; bottom: -18px; }
-    .mosaic-badge b { font-size: 1.7rem; }
 }
-
-/* ---------- 特集（2026プロジェクト） ---------- */
-.feature { position: relative; }
-.feature-label {
-    display: inline-flex; align-items: center; gap: .6em; padding: 6px 16px; border-radius: 999px;
-    font-family: var(--ff-en); font-weight: 700; font-size: .78rem; letter-spacing: .2em;
-    color: var(--brand-text); background: var(--sub-pale); margin-bottom: 1.2rem;
-}
-[data-bs-theme="dark"] .feature-label { background: rgba(127,150,194,0.15); }
-.feature-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sub); box-shadow: 0 0 0 4px rgba(127,150,194,0.25); }
-.feature-title { font-family: var(--ff-en); font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.4rem); color: var(--brand-text); line-height: 1.05; margin-bottom: .6rem; }
-.feature-subtitle { font-family: var(--ff-en); font-weight: 500; color: var(--sub); font-size: 1.02rem; line-height: 1.6; margin-bottom: 1.4rem; }
-.feature-text { color: var(--bs-secondary-color); line-height: 2; }
-.feature-meta { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 1.6rem 0 2rem; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.feature-meta div { font-size: .85rem; color: var(--bs-secondary-color); }
-.feature-meta b { display: block; font-family: var(--ff-en); font-size: 1.15rem; color: var(--brand-text); letter-spacing: .03em; }
 
 /* ---------- ニュース一覧 ---------- */
 .news-panel { padding: 8px 28px; }
@@ -1077,7 +885,6 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     .hero-eyebrow { font-size: .66rem; letter-spacing: .16em; }
     .hero-eyebrow::before { width: 24px; }
     .hero-logo { width: 72vw; margin-bottom: 1.6rem; }
-    .hero-lead { font-size: .95rem; }
     .section-padding { padding-top: 80px; padding-bottom: 80px; }
 }
 
@@ -1139,7 +946,6 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     .chara-visual.is-video { max-width: 480px; }
 }
 
-
 /* =====================================================================
    ドット絵の要素（2025年からの動画の雰囲気に合わせたアクセント）
    アイコンとDNAの区切り線は「主線(--c1)」「差し色(--c2)」の2層のマスクで描き、
@@ -1168,11 +974,10 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 .px-icon::after  { -webkit-mask-image: var(--l2); mask-image: var(--l2); background: var(--c2); }
 
 /* ---- ドット絵をぼかさずに表示 ---- */
-.pixel, .is-pixel { image-rendering: pixelated; }
+.is-pixel { image-rendering: pixelated; }
 
 /* ---- 小さなラベルをドット文字に ---- */
-.sec-num, .page-hero-eyebrow, .hero-eyebrow, .photo-tile-num, .year-badge,
-.feature-label, .award-medal, .member-role, .footer-heading, .chara-name-en {
+.sec-num, .page-hero-eyebrow, .hero-eyebrow, .photo-tile-num, .year-badge, .award-medal, .member-role, .footer-heading, .chara-name-en {
     font-family: var(--ff-pixel); font-weight: 400;
 }
 
@@ -1292,16 +1097,7 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     content: ""; width: 16px; height: 16px; flex-shrink: 0; background: currentColor;
     -webkit-mask: var(--l1) center / 100% 100% no-repeat; mask: var(--l1) center / 100% 100% no-repeat;
 }
-.party-label {
-    display: inline-flex; align-items: center; gap: .6em; margin-bottom: 1.4rem; padding: 6px 14px;
-    font-family: var(--ff-pixel); font-size: .85rem; color: var(--brand-text);
-    border: 2px solid var(--brand-text); border-radius: 4px;
-}
 
-/* ---- 2026年の受賞（4つを同じ扱いで並べる） ---- */
-.award-list { list-style: none; padding: 0; margin: 4px 0 0; font-size: .84rem; line-height: 1.6; color: rgba(255,255,255,0.88); }
-.award-list li { position: relative; padding-left: 1.1em; margin-bottom: 4px; }
-.award-list li::before { content: "▶"; position: absolute; left: 0; top: .15em; font-size: .6em; color: var(--gold-light); }
 .project-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .project-awards .award-medal { margin: 0; background: var(--sub-pale); color: #7a5c17; }
 [data-bs-theme="dark"] .project-awards .award-medal { background: rgba(255,255,255,0.08); color: var(--gold-light); }
