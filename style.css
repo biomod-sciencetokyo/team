@@ -1560,3 +1560,252 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     to { opacity: 1; transform: none; }
 }
 @keyframes pxShine { to { transform: translateX(120%); } }
+
+/* =====================================================================
+   ニュース記事ページ（news/article.html）
+   ===================================================================== */
+.news-article {
+    max-width: 860px; margin-top: -72px; position: relative; z-index: 2;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+    box-shadow: var(--shadow-lg); padding: 3rem 3.4rem 2.6rem;
+}
+/* 記事カードを見出し帯に重ねる分、帯の下側を広げる */
+.page-hero-article { padding-bottom: 130px; }
+@media (max-width: 767.98px) { .page-hero-article { padding-bottom: 96px; } }
+/* 見出し：カテゴリ・日付 → 大きなタイトル（下にドット状の線） */
+.na-head { margin-bottom: 2rem; }
+.na-head .nb-meta { margin-bottom: 1rem; }
+.na-title {
+    font-weight: 800; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.5; letter-spacing: .02em;
+    color: var(--brand-text); margin: 0; padding-bottom: 1.4rem;
+    background: repeating-linear-gradient(90deg, var(--sub) 0 4px, transparent 4px 10px) left bottom / 100% 4px no-repeat;
+}
+
+/* 写真1枚：ぼかした同じ写真を背景に敷き、写真は切らずに全体を見せる */
+.news-figure, .news-gallery { margin: 0 0 2.4rem; }
+.news-figure, .news-slide { position: relative; overflow: hidden; border-radius: 16px; background: var(--sb-deep); isolation: isolate; }
+.news-figure::before, .news-slide::before {
+    content: ""; position: absolute; inset: -30px; z-index: -1;
+    background: var(--src) center / cover; filter: blur(26px) brightness(.7); transform: scale(1.1);
+}
+.news-figure img, .news-slide img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; user-select: none; }
+.news-figure { box-shadow: var(--shadow-md); }
+
+/* スライドショー：横に並べた写真をまとめて動かす（自動で次へ） */
+.news-gallery { position: relative; outline: none; }
+.news-gallery-viewport { position: relative; overflow: hidden; border-radius: 16px; box-shadow: var(--shadow-md); touch-action: pan-y; cursor: grab; }
+.news-gallery-viewport:active { cursor: grabbing; }
+.news-gallery-track { display: flex; transition: transform .8s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
+.news-slide { flex: 0 0 100%; border-radius: 0; }
+.news-slide img { transition: transform 5s ease-out; }
+.news-slide.is-current img { transform: scale(1.04); }
+.news-gallery:focus-visible .news-gallery-viewport { outline: 3px solid var(--sub); outline-offset: 3px; }
+.news-gallery-count {
+    position: absolute; top: 12px; right: 12px; z-index: 2;
+    font-family: var(--ff-pixel); font-size: .78rem; line-height: 1; padding: 6px 9px 5px; border-radius: 4px;
+    color: #fff; background: rgba(14, 26, 71, 0.7); backdrop-filter: blur(6px);
+}
+.news-gallery-ui { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.news-gallery-btn {
+    width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+    border: 2px solid var(--brand-text); border-radius: 4px; background: transparent; color: var(--brand-text);
+    font-size: .7rem; transition: background .2s steps(2), color .2s steps(2);
+}
+.news-gallery-btn:hover { background: var(--brand-text); color: var(--surface); }
+.news-gallery-dots { display: flex; gap: 8px; }
+.news-gallery-dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 2px; background: var(--line); transition: background .2s, transform .2s; }
+.news-gallery-dot.is-current { background: var(--sb); transform: scale(1.3); }
+[data-bs-theme="dark"] .news-gallery-dot.is-current { background: var(--sub); }
+/* 次の写真までの残り時間 */
+.news-gallery-progress { height: 3px; margin: 12px auto 0; max-width: 160px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.news-gallery-progress span { display: block; height: 100%; background: var(--sub); transform-origin: left; transform: scaleX(0); animation: galleryBar 4.5s linear forwards; }
+.news-gallery.is-paused .news-gallery-progress span { animation-play-state: paused; }
+@keyframes galleryBar { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .news-gallery-progress { display: none; }
+    .news-slide img { transition: none; }
+    .news-slide.is-current img { transform: none; }
+}
+
+/* 本文 */
+.na-body { font-size: 1rem; line-height: 2; color: var(--bs-body-color); }
+.na-body p { margin: 0 0 1.4rem; }
+.na-body strong { color: var(--brand-text); }
+.news-h {
+    display: flex; align-items: center; gap: .7em;
+    font-size: 1.15rem; font-weight: 800; color: var(--brand-text); margin: 2.4rem 0 1rem;
+}
+.news-h::before { content: ""; width: 10px; height: 10px; flex-shrink: 0; background: var(--sub); box-shadow: 4px 4px 0 var(--sb); }
+.na-body ul { list-style: none; padding: 1.1rem 1.4rem; margin: 0 0 1.6rem; background: var(--sub-pale); border-radius: 12px; }
+[data-bs-theme="dark"] .na-body ul { background: rgba(127,150,194,0.1); }
+.na-body li { position: relative; padding-left: 1.4em; }
+.na-body li + li { margin-top: .3rem; }
+.na-body li::before { content: "▶"; position: absolute; left: 0; top: .1em; font-size: .7em; color: var(--sub); }
+
+/* 共有 */
+.na-share { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.na-share-label { font-family: var(--ff-pixel); font-size: .8rem; letter-spacing: .14em; color: var(--sub); margin-right: 4px; }
+.na-share-btn {
+    display: inline-grid; place-items: center; height: 38px; min-width: 38px; padding: 0 12px;
+    border: 2px solid var(--brand-text); border-radius: 6px; background: transparent; overflow: hidden;
+    font-family: var(--ff-pixel); font-size: .78rem; letter-spacing: .08em; color: var(--brand-text); text-decoration: none;
+    transition: transform .2s steps(2), background .2s steps(2), color .2s steps(2);
+}
+.na-share-btn img { width: 22px; height: 22px; border-radius: 4px; }
+a.na-share-btn { padding: 0; }
+.na-share-btn:hover { transform: translateY(-2px); background: var(--brand-text); color: var(--surface); }
+.na-toast {
+    font-family: var(--ff-pixel); font-size: .78rem; color: var(--brand-text);
+    opacity: 0; transform: translateY(4px);
+}
+.na-toast.is-show { animation: naToast 2.4s steps(4) forwards; }
+@keyframes naToast { 10%, 80% { opacity: 1; transform: none; } to { opacity: 0; transform: none; } }
+
+/* 前後の記事 */
+.na-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 2rem; }
+.na-nav-card {
+    display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--surface-2); color: inherit; text-decoration: none;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease, border-color .3s ease;
+}
+.na-nav-card.is-older { text-align: right; }
+.na-nav-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--sub); color: inherit; }
+.na-nav-dir { font-family: var(--ff-pixel); font-size: .75rem; letter-spacing: .12em; color: var(--sub); }
+.na-nav-date { font-family: var(--ff-en); font-weight: 700; font-size: .8rem; color: var(--bs-secondary-color); }
+.na-nav-title { font-weight: 700; font-size: .9rem; line-height: 1.6; color: var(--brand-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.na-back { text-align: center; margin-top: 2.4rem; }
+
+/* 読み込み時：見出し → 写真 → 本文の順に下からふわっと */
+@media (prefers-reduced-motion: no-preference) {
+    .news-article > * { animation: naIn .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .news-article > :nth-child(2) { animation-delay: .1s; }
+    .news-article > :nth-child(3) { animation-delay: .2s; }
+    .news-article > :nth-child(n+4) { animation-delay: .3s; }
+}
+@keyframes naIn { from { opacity: 0; transform: translateY(24px); } }
+
+@media (max-width: 767.98px) {
+    .news-article { margin-top: -48px; padding: 2rem 1.4rem 2rem; border-radius: 20px; }
+    .na-nav { grid-template-columns: 1fr; }
+    .na-nav-card.is-older { text-align: left; }
+    .na-nav-empty { display: none; }
+    .news-figure img, .news-slide img { aspect-ratio: 4 / 3; }
+}
+
+/* =====================================================================
+   ニュース一覧ページ（news.html）
+   最新記事の特集 → カテゴリの絞り込み → 年ごとのカード
+   ===================================================================== */
+.nb-filter { margin-bottom: 2.2rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-inline: -2px; }
+.nb-filter::-webkit-scrollbar { display: none; }
+.nb-filter .nav-link { flex-shrink: 0; white-space: nowrap; }
+.nb-filter .nav-link { display: inline-flex; align-items: center; gap: .55em; }
+.nb-filter-count {
+    font-family: var(--ff-pixel); font-size: .72rem; line-height: 1; padding: 3px 6px 2px; border-radius: 3px;
+    background: var(--sub-pale); color: var(--brand-text);
+}
+.nb-filter .nav-link.active .nb-filter-count { background: rgba(255,255,255,0.2); color: #fff; }
+[data-bs-theme="dark"] .nb-filter-count { background: rgba(127,150,194,0.18); }
+
+/* 日付・カテゴリ */
+.nb-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: .7rem; }
+.nb-meta time { font-family: var(--ff-en); font-weight: 700; font-size: .85rem; letter-spacing: .06em; color: var(--bs-secondary-color); }
+.nb-cat {
+    font-family: var(--ff-pixel); font-size: .72rem; line-height: 1; padding: 4px 8px 3px; border-radius: 3px;
+    color: #fff; background: var(--sub);
+}
+.nb-cat[data-cat="1"] { background: var(--sb-mid); }
+.nb-cat[data-cat="2"] { background: var(--gold); }
+.nb-cat[data-cat="3"] { background: var(--bronze); }
+
+/* サムネイル（写真がない記事はカテゴリ名を載せた紺のパネル） */
+.nb-thumb { position: relative; overflow: hidden; background: var(--sub-pale); aspect-ratio: 16 / 10; }
+.nb-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.nb-noimg {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: var(--stripes), linear-gradient(143.13deg, var(--sb-deep), var(--sb-mid));
+    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.nb-noimg[data-cat="2"] { background: var(--stripes), linear-gradient(143.13deg, #5a4313, var(--gold)); }
+.nb-noimg span { font-family: var(--ff-pixel); font-size: clamp(1rem, 2.4vw, 1.5rem); color: #fff; letter-spacing: .12em; opacity: .9; }
+.nb-noimg span::before { content: "▶ "; font-size: .6em; vertical-align: .2em; animation: pxBlink 1s steps(1) infinite; }
+.nb-count {
+    position: absolute; top: 10px; right: 10px; z-index: 1;
+    font-family: var(--ff-pixel); font-size: .72rem; line-height: 1; padding: 5px 8px 4px; border-radius: 3px;
+    color: #fff; background: rgba(14, 26, 71, 0.75); backdrop-filter: blur(6px);
+}
+
+/* 最新記事の特集 */
+.nb-feature {
+    display: grid; grid-template-columns: 1.2fr 1fr; margin-bottom: 4rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    box-shadow: var(--shadow-md); color: inherit; text-decoration: none; isolation: isolate;
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+}
+.nb-feature .nb-thumb { aspect-ratio: auto; min-height: 320px; }
+.nb-feature-body { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 2.6rem 2.6rem 2.4rem; }
+.nb-feature-body::after {
+    content: ""; position: absolute; z-index: -1; right: -40px; bottom: -40px; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, var(--sub-pale), transparent 70%);
+}
+[data-bs-theme="dark"] .nb-feature-body::after { background: radial-gradient(circle, rgba(127,150,194,0.12), transparent 70%); }
+.nb-latest {
+    align-self: flex-start; margin-bottom: 1rem; padding: 6px 12px 5px; border-radius: 4px;
+    font-family: var(--ff-pixel); font-size: .78rem; letter-spacing: .14em; line-height: 1;
+    color: var(--brand-text); border: 2px solid var(--brand-text);
+}
+.nb-latest::before { content: "▶ "; animation: pxBlink 1s steps(1) infinite; }
+.nb-feature-title { font-weight: 800; font-size: clamp(1.25rem, 2.2vw, 1.6rem); line-height: 1.55; color: var(--brand-text); margin: 0 0 .9rem; }
+.nb-excerpt { font-size: .9rem; line-height: 1.85; color: var(--bs-secondary-color); margin: 0; }
+.nb-more {
+    align-self: flex-start; margin-top: 1.6rem; display: inline-flex; align-items: center; gap: .7em;
+    font-family: var(--ff-pixel); font-size: .85rem; letter-spacing: .1em; color: var(--brand-text);
+}
+.nb-more::after { content: "▶"; font-size: .7em; transition: transform .3s steps(3); }
+.nb-feature:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); color: inherit; }
+.nb-feature:hover .nb-thumb img, .nb-feature:hover .nb-noimg { transform: scale(1.05); }
+.nb-feature:hover .nb-more::after { transform: translateX(6px); }
+
+/* 年の区切り：大きな年号 ＋ ドット状の線 ＋ 件数 */
+.nb-year + .nb-year { margin-top: 3.6rem; }
+.nb-year-label { display: flex; align-items: center; gap: 18px; margin: 0 0 1.6rem; }
+.nb-year-num { font-family: var(--ff-en); font-weight: 800; font-size: clamp(2.2rem, 4.6vw, 3.2rem); line-height: 1; letter-spacing: .02em; color: var(--brand-text); }
+.nb-year-line { flex: 1; height: 4px; background: repeating-linear-gradient(90deg, var(--sub) 0 4px, transparent 4px 10px); opacity: .6; }
+.nb-year-count { font-family: var(--ff-pixel); font-size: .78rem; letter-spacing: .1em; color: var(--sub); }
+
+/* 記事カード */
+.nb-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.nb-card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow-md); color: inherit; text-decoration: none;
+}
+.js-motion .stagger.is-in > .nb-card { transition: opacity .6s ease, transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease; transition-delay: calc(var(--i, 0) * 90ms), 0s, 0s; }
+.nb-card-body { position: relative; flex: 1; padding: 18px 20px 22px; }
+.nb-card-title {
+    font-weight: 700; font-size: 1rem; line-height: 1.65; color: var(--brand-text); margin: 0 0 .5rem;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nb-card .nb-excerpt { font-size: .82rem; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nb-card-body::after {
+    content: "▶"; position: absolute; right: 18px; bottom: 16px; font-size: .7rem; color: var(--sub);
+    opacity: 0; transform: translateX(-6px); transition: opacity .25s steps(2), transform .25s steps(2);
+}
+.nb-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); color: inherit; }
+.nb-card:hover .nb-thumb img, .nb-card:hover .nb-noimg { transform: scale(1.06); }
+.nb-card:hover .nb-card-body::after { opacity: 1; transform: none; animation: pxBlink .8s steps(1) infinite; }
+
+/* 絞り込みを切り替えたときの特集の配り直し */
+.is-dealing-one { animation: pxDeal .55s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+@media (max-width: 991.98px) {
+    .nb-cards { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .nb-feature { grid-template-columns: 1fr; }
+    .nb-feature .nb-thumb { min-height: 0; aspect-ratio: 16 / 9; }
+    .nb-feature-body { padding: 1.8rem 1.6rem 1.8rem; }
+}
+@media (max-width: 575.98px) {
+    .nb-cards { grid-template-columns: 1fr; }
+    .nb-feature { margin-bottom: 3rem; }
+    .nb-year-label { gap: 12px; }
+}

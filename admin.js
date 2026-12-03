@@ -18,7 +18,7 @@
     var S = null;          // { owner, repo, branch, token }
     var data = null;       // news.json の内容
     var editing = null;    // 編集中の記事ID（新規なら null）
-    var edit = null;       // 編集中の状態 { image, newImageBlob, newImageUrl }
+    var edit = null;       // 編集中の状態 { images: [{ path } | { blob, url }] }（並び順 = 表示順）
 
     // ---------- 共通 ----------
     function show(view) {
@@ -120,6 +120,13 @@
             if (!f) return;
             return gh('contents/' + path, { method: 'DELETE', body: { message: message, sha: f.sha, branch: S.branch } });
         });
+    }
+
+    // news/img/ の画像だけを1枚ずつ削除
+    function deleteImages(paths, message) {
+        return paths.filter(function (p) { return p && p.indexOf(IMG_DIR) === 0; }).reduce(function (p, path) {
+            return p.then(function () { return deleteFile(path, message); });
+        }, Promise.resolve());
     }
 
     // news.json を読み → mutate → 書き戻し。競合(409/422)は最新を取り直して再試行
@@ -300,7 +307,7 @@
         updateNews(function (d) {
             d.items = d.items.filter(function (x) { return x.id !== n.id; });
         }, '管理画面: ニュース削除 ' + n.id).then(function () {
-            if (n.image && n.image.indexOf(IMG_DIR) === 0) return deleteFile(n.image, '管理画面: 画像削除 ' + n.id);
+            return deleteImages(NewsRender.imagesOf(n), '管理画面: 画像削除 ' + n.id);
         }).then(function () {
             renderList();
             notify('削除しました。サイトへの反映には1〜2分かかります。', 'success');
@@ -328,7 +335,7 @@
 
     function openEditor(n) {
         editing = n ? n.id : null;
-        edit = { image: n ? (n.image || '') : '', blob: null, blobUrl: '' };
+        edit = { images: n ? NewsRender.imagesOf(n).map(function (p) { return { path: p }; }) : [] };
         $('#edit-heading').textContent = n ? 'ニュースを編集' : 'ニュースを新規作成';
         $('#f-title').value = n ? n.title : '';
         $('#f-date').value = n ? n.date : today();
@@ -342,15 +349,37 @@
         renderPreview();
     }
 
-    function currentImageSrc() {
-        if (edit.blobUrl) return edit.blobUrl;
-        return edit.image ? edit.image : '';
+    function currentImageSrcs() {
+        return edit.images.map(function (im) { return im.url || im.path; });
     }
+    // 画像の一覧（サムネイル）。◀▶で並べ替え、×で外す。1枚目が一覧などで使われる代表画像
     function syncImage() {
-        var src = currentImageSrc();
-        $('#img-area').classList.toggle('d-none', !src);
-        $('#img-preview').src = src;
+        var srcs = currentImageSrcs();
+        $('#img-list').innerHTML = srcs.map(function (src, i) {
+            return '<div class="img-item">' +
+                '<img src="' + esc(src) + '" class="img-thumb rounded border" alt="">' +
+                (i === 0 ? '<span class="badge text-bg-primary img-first">代表</span>' : '') +
+                '<div class="btn-group btn-group-sm mt-1">' +
+                '<button type="button" class="btn btn-outline-secondary" data-img-move="-1" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="前へ">◀</button>' +
+                '<button type="button" class="btn btn-outline-secondary" data-img-move="1" data-i="' + i + '"' + (i === srcs.length - 1 ? ' disabled' : '') + ' aria-label="後ろへ">▶</button>' +
+                '<button type="button" class="btn btn-outline-danger" data-img-del data-i="' + i + '" aria-label="外す">×</button>' +
+                '</div></div>';
+        }).join('');
     }
+    $('#img-list').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        if (b.hasAttribute('data-img-del')) {
+            var gone = edit.images.splice(i, 1)[0];
+            if (gone && gone.url) URL.revokeObjectURL(gone.url);
+        } else {
+            var j = i + +b.dataset.imgMove;
+            var t = edit.images[i]; edit.images[i] = edit.images[j]; edit.images[j] = t;
+        }
+        syncImage();
+        renderPreview();
+    });
 
     function categoryValue() {
         var v = $('#f-cat').value;
@@ -358,14 +387,15 @@
     }
 
     function renderPreview() {
-        var src = currentImageSrc();
+        var srcs = currentImageSrcs();
         var title = $('#f-title').value || '（タイトル）';
         $('#preview-card').innerHTML =
             '<div class="d-flex align-items-center gap-3 mb-3"><time class="text-muted fw-bold">' + esc(NewsRender.dotDate($('#f-date').value)) + '</time>' +
             (categoryValue() ? '<span class="badge badge-custom-sub px-2 py-1 small fw-normal">' + esc(categoryValue()) + '</span>' : '') + '</div>' +
             '<h2 class="h4 fw-bold text-custom-blue mb-3 pb-3 border-bottom" style="line-height:1.5">' + esc(title) + '</h2>' +
-            (src ? '<div class="mb-3 text-center"><img src="' + esc(src) + '" class="img-fluid rounded-3 border shadow-sm" alt="" style="max-height:300px;width:100%;object-fit:cover"></div>' : '') +
+            NewsRender.galleryHtml(srcs, title) +
             '<div class="news-content text-secondary" style="line-height:1.9">' + NewsRender.renderBody($('#f-body').value, '') + '</div>';
+        NewsRender.initMedia($('#preview-card'));
     }
 
     ['#f-title', '#f-date', '#f-body', '#f-cat-new'].forEach(function (s) { $(s).addEventListener('input', renderPreview); });
@@ -376,40 +406,39 @@
         renderPreview();
     });
 
-    // 画像: 幅1600px以内のJPEGに縮小
+    // 画像（複数可）: 1枚ずつ幅1600px以内のJPEGに縮小して、選んだ順に末尾へ追加
+    function shrink(file) {
+        return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+                var max = 1600, scale = Math.min(1, max / img.width);
+                var c = document.createElement('canvas');
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                var ctx = c.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                c.toBlob(resolve, 'image/jpeg', 0.85);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(file.name + ' を読み込めませんでした。')); };
+            img.src = url;
+        });
+    }
     $('#f-image').addEventListener('change', function () {
-        var file = this.files[0];
-        if (!file) return;
-        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { notify('画像は PNG / JPEG / WebP を選んでください。', 'warning'); this.value = ''; return; }
-        var url = URL.createObjectURL(file);
-        var img = new Image();
-        img.onload = function () {
-            var max = 1600, scale = Math.min(1, max / img.width);
-            var c = document.createElement('canvas');
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            var ctx = c.getContext('2d');
-            ctx.fillStyle = '#fff';
-            ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(img, 0, 0, c.width, c.height);
-            URL.revokeObjectURL(url);
-            c.toBlob(function (blob) {
-                if (edit.blobUrl) URL.revokeObjectURL(edit.blobUrl);
-                edit.blob = blob;
-                edit.blobUrl = URL.createObjectURL(blob);
+        var input = this;
+        var files = Array.prototype.slice.call(input.files);
+        var bad = files.filter(function (f) { return !/^image\/(png|jpeg|webp)$/.test(f.type); });
+        if (bad.length) notify('PNG / JPEG / WebP 以外の画像は追加しませんでした：' + bad.map(function (f) { return f.name; }).join('、'), 'warning');
+        files.filter(function (f) { return bad.indexOf(f) < 0; }).reduce(function (p, f) {
+            return p.then(function () { return shrink(f); }).then(function (blob) {
+                edit.images.push({ blob: blob, url: URL.createObjectURL(blob) });
                 syncImage();
                 renderPreview();
-            }, 'image/jpeg', 0.85);
-        };
-        img.onerror = function () { notify('画像を読み込めませんでした。', 'danger'); };
-        img.src = url;
-    });
-    $('#btn-img-remove').addEventListener('click', function () {
-        if (edit.blobUrl) URL.revokeObjectURL(edit.blobUrl);
-        edit.blob = null; edit.blobUrl = ''; edit.image = '';
-        $('#f-image').value = '';
-        syncImage();
-        renderPreview();
+            });
+        }, Promise.resolve()).catch(function (e) { notify(e.message, 'danger'); }).then(function () { input.value = ''; });
     });
 
     $('#btn-new').addEventListener('click', function () { openEditor(null); });
@@ -432,19 +461,25 @@
         busy(btn, true, '保存中...');
         notify('');
 
-        var prevImage = editing ? (data.items.filter(function (x) { return x.id === editing; })[0] || {}).image || '' : '';
+        var prevImages = editing ? NewsRender.imagesOf(data.items.filter(function (x) { return x.id === editing; })[0] || {}) : [];
         var id = editing;
-        var imagePath = edit.image;
-        var uploaded = Promise.resolve();
+        var imagePaths = [];
+        var stamp = Date.now().toString(36);
 
-        // 新しい画像があれば先にアップロード（名前は毎回ユニーク）
-        if (edit.blob) {
-            id = id || uniqueId($('#f-date').value, data.items);
-            imagePath = IMG_DIR + id + '-' + Date.now().toString(36) + '.jpg';
-            uploaded = edit.blob.arrayBuffer().then(function (buf) {
-                return putFile(imagePath, bytesToB64(new Uint8Array(buf)), '管理画面: 画像追加 ' + id);
+        // 新しい画像があれば先に1枚ずつアップロード（名前は毎回ユニーク）。並び順はそのまま
+        if (edit.images.some(function (im) { return im.blob; })) id = id || uniqueId($('#f-date').value, data.items);
+        var uploaded = edit.images.reduce(function (p, im, k) {
+            return p.then(function () {
+                if (!im.blob) { imagePaths.push(im.path); return; }
+                var path = IMG_DIR + id + '-' + stamp + '-' + (k + 1) + '.jpg';
+                return im.blob.arrayBuffer().then(function (buf) {
+                    return putFile(path, bytesToB64(new Uint8Array(buf)), '管理画面: 画像追加 ' + id);
+                }).then(function () {
+                    imagePaths.push(path);
+                    im.path = path; im.blob = null;             // 保存に失敗して再送するときに二重アップロードしない
+                });
             });
-        }
+        }, Promise.resolve());
 
         uploaded.then(function () {
             return updateNews(function (d) {
@@ -454,7 +489,8 @@
                     date: $('#f-date').value,
                     category: cat,
                     title: $('#f-title').value.trim(),
-                    image: imagePath,
+                    image: imagePaths[0] || '',          // 代表画像（古い表示との互換用）
+                    images: imagePaths,
                     body: $('#f-body').value.replace(/\r\n?/g, '\n').trim()
                 };
                 if ($('#f-draft').checked) item.draft = true;
@@ -463,10 +499,8 @@
                 if (cat && d.categories.indexOf(cat) < 0) d.categories.push(cat);
             }, '管理画面: ニュース' + (editing ? '更新 ' : '追加 ') + (editing || id || ''));
         }).then(function () {
-            // 画像を差し替え/削除した場合は古い画像ファイルを掃除
-            if (prevImage && prevImage !== imagePath && prevImage.indexOf(IMG_DIR) === 0) {
-                return deleteFile(prevImage, '管理画面: 古い画像を削除');
-            }
+            // 外した画像のファイルを掃除
+            return deleteImages(prevImages.filter(function (p) { return imagePaths.indexOf(p) < 0; }), '管理画面: 古い画像を削除');
         }).then(function () {
             busy(btn, false);
             show('list');

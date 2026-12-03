@@ -28,7 +28,11 @@
         body { padding-top: 0 !important; }
         .admin-wrap { max-width: 1100px; }
         #preview-card .news-content p { margin-bottom: 1rem; }
-        .img-thumb { max-height: 160px; max-width: 100%; object-fit: cover; }
+        .img-list { display: flex; flex-wrap: wrap; gap: 12px; }
+        .img-list:empty { display: none; }
+        .img-item { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .img-thumb { width: 120px; height: 90px; object-fit: cover; }
+        .img-first { position: absolute; top: 4px; left: 4px; }
         .row-actions .btn { white-space: nowrap; }
         /* 合言葉欄: type="password" だと日本語入力(IME)が使えないため、通常のテキスト欄を●で隠す */
         .pass-mask { -webkit-text-security: disc; text-security: disc; }
@@ -146,13 +150,10 @@
                                 <input id="f-cat-new" class="form-control mt-2 d-none" placeholder="新しいカテゴリ名" maxlength="20"></div>
                         </div>
                         <div>
-                            <label class="form-label fw-bold" for="f-image">画像（任意）</label>
-                            <input id="f-image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control">
-                            <div class="form-text">自動で幅1600px以内・JPEGに縮小して保存します。</div>
-                            <div id="img-area" class="mt-2 d-none">
-                                <img id="img-preview" class="img-thumb rounded border" alt="">
-                                <button type="button" id="btn-img-remove" class="btn btn-sm btn-outline-danger ms-2">画像を外す</button>
-                            </div>
+                            <label class="form-label fw-bold" for="f-image">画像（任意・複数可）</label>
+                            <input id="f-image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" multiple>
+                            <div class="form-text">何枚でも追加できます（自動で幅1600px以内・JPEGに縮小）。2枚以上は記事で横スクロールの写真ギャラリーになります。◀▶で並べ替え、1枚目が代表画像です。</div>
+                            <div id="img-list" class="img-list mt-2"></div>
                         </div>
                         <div>
                             <label class="form-label fw-bold" for="f-body">本文 <span class="text-danger">*</span></label>
