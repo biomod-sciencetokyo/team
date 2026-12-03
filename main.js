@@ -1,24 +1,30 @@
-document.addEventListener('DOMContentLoaded', () => {
-    
+// main.js は各ページの </body> 直前で読み込むので、ヘッダーなどはすぐに差し込める（最初の描画に間に合わせる）
+(() => {
     // 現在のURLに '/news/' が含まれているか判定し、基準となるパスを決める
     const basePath = window.location.pathname.includes('/news/') ? '../' : './';
 
     // ヘッダー・フッターの読み込み（newsフォルダのページでは、リンクと画像のパスを1階層上に書き換える）
-    const loadPartial = (file, id) => fetch(basePath + file)
-        .then(response => response.text())
-        .then(data => {
-            if (basePath === '../') {
-                data = data.replace(/href="([^"#:]*\.html)"/g, 'href="../$1"')
-                           .replace(/src="(img|logo)\//g, 'src="../$1/');
-            }
-            const placeholder = document.getElementById(id);
-            if (placeholder) placeholder.innerHTML = data;
-            return placeholder;
-        });
+    // 前に読み込んだ内容をsessionStorageに覚えておき、2ページ目以降はすぐに表示する（ページ移動時のチラつき防止）。
+    // 裏で最新版も読み込み、変わっていたときだけ差し替える
+    const loadPartial = (file, id, onReady = () => {}) => {
+        const placeholder = document.getElementById(id);
+        const key = 'partial:' + file;
+        const fix = data => basePath === '../'
+            ? data.replace(/href="([^"#:]*\.html)"/g, 'href="../$1"').replace(/src="(img|logo)\//g, 'src="../$1/')
+            : data;
+        let cached = null;
+        try { cached = sessionStorage.getItem(key); } catch (e) { /* 使えない環境では無視 */ }
+        if (!placeholder) return;
+        if (cached) { placeholder.innerHTML = fix(cached); onReady(placeholder); }
+        fetch(basePath + file)
+            .then(response => response.text())
+            .then(data => {
+                try { sessionStorage.setItem(key, data); } catch (e) { /* 無視 */ }
+                if (data !== cached) { placeholder.innerHTML = fix(data); onReady(placeholder); }
+            });
+    };
 
-    loadPartial('header.html', 'header-placeholder').then(header => {
-        if (!header) return;
-
+    loadPartial('header.html', 'header-placeholder', header => {
         // ダーク/ライト切り替えボタンを有効化
         setupThemeToggle(header.querySelector('#theme-toggle'));
 
@@ -58,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { threshold: 0.1 });
 
     sections.forEach(section => observer.observe(section));
-});
+})();
 
 // ===== ダークモード / ライトモード切り替え =====
 // 初期テーマは各ページの<head>内のスクリプトで設定済み（ちらつき防止のため）。
@@ -283,6 +289,61 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (reduce) return;   // ここから下は動きだけの演出
+
+        // ---- クエストログ：活動カレンダーの縦線をスクロールに合わせて伸ばし、通過した月に✓を付ける ----
+        // 今月にあたる月には「NOW」（月のラベルの数字と、年度のタブのIDの年から判定）
+        const now = new Date();
+        const fy = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;      // 4月始まりの年度
+        const fm = now.getMonth() + 1 + (now.getMonth() < 3 ? 12 : 0);                     // 4〜15で数える月
+        const fit = n => (n < 4 ? n + 12 : n);
+        document.querySelectorAll('.cal-list').forEach(list => {
+            const pane = list.closest('.tab-pane');
+            const year = pane ? parseInt(pane.id.replace(/\D/g, ''), 10) : NaN;
+            if (year !== fy) return;
+            list.querySelectorAll('.cal-month').forEach(m => {
+                const label = m.querySelector('.cal-month-label');
+                const nums = (label && label.textContent.match(/\d+/g)) || [];
+                if (!nums.length) return;
+                const from = fit(+nums[0]);
+                const to = /〜\s*$/.test(label.textContent) ? 15 : fit(+nums[nums.length - 1]);
+                if (fm >= from && fm <= to) m.classList.add('is-now');
+            });
+        });
+        onFrame.push(() => {
+            const line = window.innerHeight * 0.6;
+            document.querySelectorAll('.cal-list').forEach(list => {
+                if (!list.offsetParent) return;                    // 表示されていないタブは飛ばす
+                const r = list.getBoundingClientRect();
+                list.style.setProperty('--prog', clamp((line - r.top) / r.height, 0, 1).toFixed(3));
+                list.querySelectorAll('.cal-month').forEach(m => {
+                    m.classList.toggle('is-passed', m.getBoundingClientRect().top + 14 < line);
+                });
+            });
+        });
+
+        // ---- 年タブを切り替えたら、カードを1枚ずつ配り直す ----
+        document.addEventListener('shown.bs.tab', e => {
+            const pane = document.querySelector(e.target.getAttribute('data-bs-target'));
+            if (!pane) return;
+            const target = pane.querySelector('.member-grid, .cal-list') || pane;
+            [...target.children].forEach((c, i) => c.style.setProperty('--i', i));
+            target.classList.add('is-in');
+            target.classList.remove('is-dealing');
+            void target.offsetWidth;                              // アニメーションを最初からやり直す
+            target.classList.add('is-dealing');
+            requestTick();
+        });
+
+        // ---- 受賞メダル：画面に入ったら「実績解除」 ----
+        const medalIO = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('is-unlocked'); medalIO.unobserve(e.target); }
+            });
+        }, { threshold: 0.6 });
+        document.querySelectorAll('.project-awards').forEach(el => {
+            [...el.children].forEach((c, i) => c.style.setProperty('--i', i));
+            medalIO.observe(el);
+        });
 
         // ---- DNAのドット絵をうねうね動かす（幅8pxの縦切りに分けて、CSSで1本ずつ時間差で上下させる） ----
         document.querySelectorAll('.pixel-divider').forEach(el => {

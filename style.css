@@ -1105,7 +1105,12 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 .team-badge .px-icon { --s: 16px; --c1: #fff; --c2: var(--sb-deep); }
 
 /* ---- メンバー：「パーティー」風のステータスカード ---- */
-.member-card:hover .member-name::before { content: "▶"; font-size: .6em; margin-right: .4em; vertical-align: .2em; animation: pxBlink .8s steps(1) infinite; }
+/* 「▶」は名前の左の余白に重ねて出す（名前の位置は動かさない） */
+.member-name { position: relative; }
+.member-card:hover .member-name::before {
+    content: "▶"; position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 3px;
+    font-size: .6em; line-height: 1; animation: pxBlink .8s steps(1) infinite;
+}
 .member-photo img { transition: transform .4s steps(4); }
 .member-card:hover .member-photo img { transform: scale(1.05); }
 .member-team { display: inline-flex; align-items: center; gap: 6px; font-family: var(--ff-pixel); }
@@ -1473,3 +1478,85 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 @keyframes bmFloat { 50% { translate: -50% calc(-50% - 6px); } }
 @keyframes bmBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 @keyframes bmShine { 0% { translate: -100% 0; } 40%, 100% { translate: 100% 0; } }
+
+/* =====================================================================
+   下層ページの演出
+   ===================================================================== */
+
+/* ---- ページ移動：ドット絵の階段状のふちを持つ幕が、左から右へなめらかに次のページを広げる（対応ブラウザのみ） ----
+   幕 = 「ジグザグの階段のふち（幅480px・高さ960pxの画像を縦に繰り返し）」＋「その左側をすべて塗りつぶす長方形」。--wipe-x を動かして横に流す。
+   ヘッダーは別扱いにして動かさない（チカチカ防止） */
+@property --wipe-x { syntax: "<length>"; inherits: false; initial-value: -480px; }
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: none; }
+    ::view-transition-new(root) {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='960' shape-rendering='crispEdges'%3E%3Crect y='0' width='480' height='24'/%3E%3Crect y='24' width='456' height='24'/%3E%3Crect y='48' width='432' height='24'/%3E%3Crect y='72' width='408' height='24'/%3E%3Crect y='96' width='384' height='24'/%3E%3Crect y='120' width='360' height='24'/%3E%3Crect y='144' width='336' height='24'/%3E%3Crect y='168' width='312' height='24'/%3E%3Crect y='192' width='288' height='24'/%3E%3Crect y='216' width='264' height='24'/%3E%3Crect y='240' width='240' height='24'/%3E%3Crect y='264' width='216' height='24'/%3E%3Crect y='288' width='192' height='24'/%3E%3Crect y='312' width='168' height='24'/%3E%3Crect y='336' width='144' height='24'/%3E%3Crect y='360' width='120' height='24'/%3E%3Crect y='384' width='96' height='24'/%3E%3Crect y='408' width='72' height='24'/%3E%3Crect y='432' width='48' height='24'/%3E%3Crect y='456' width='24' height='24'/%3E%3Crect y='480' width='24' height='24'/%3E%3Crect y='504' width='48' height='24'/%3E%3Crect y='528' width='72' height='24'/%3E%3Crect y='552' width='96' height='24'/%3E%3Crect y='576' width='120' height='24'/%3E%3Crect y='600' width='144' height='24'/%3E%3Crect y='624' width='168' height='24'/%3E%3Crect y='648' width='192' height='24'/%3E%3Crect y='672' width='216' height='24'/%3E%3Crect y='696' width='240' height='24'/%3E%3Crect y='720' width='264' height='24'/%3E%3Crect y='744' width='288' height='24'/%3E%3Crect y='768' width='312' height='24'/%3E%3Crect y='792' width='336' height='24'/%3E%3Crect y='816' width='360' height='24'/%3E%3Crect y='840' width='384' height='24'/%3E%3Crect y='864' width='408' height='24'/%3E%3Crect y='888' width='432' height='24'/%3E%3Crect y='912' width='456' height='24'/%3E%3Crect y='936' width='480' height='24'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='960' shape-rendering='crispEdges'%3E%3Crect y='0' width='480' height='24'/%3E%3Crect y='24' width='456' height='24'/%3E%3Crect y='48' width='432' height='24'/%3E%3Crect y='72' width='408' height='24'/%3E%3Crect y='96' width='384' height='24'/%3E%3Crect y='120' width='360' height='24'/%3E%3Crect y='144' width='336' height='24'/%3E%3Crect y='168' width='312' height='24'/%3E%3Crect y='192' width='288' height='24'/%3E%3Crect y='216' width='264' height='24'/%3E%3Crect y='240' width='240' height='24'/%3E%3Crect y='264' width='216' height='24'/%3E%3Crect y='288' width='192' height='24'/%3E%3Crect y='312' width='168' height='24'/%3E%3Crect y='336' width='144' height='24'/%3E%3Crect y='360' width='120' height='24'/%3E%3Crect y='384' width='96' height='24'/%3E%3Crect y='408' width='72' height='24'/%3E%3Crect y='432' width='48' height='24'/%3E%3Crect y='456' width='24' height='24'/%3E%3Crect y='480' width='24' height='24'/%3E%3Crect y='504' width='48' height='24'/%3E%3Crect y='528' width='72' height='24'/%3E%3Crect y='552' width='96' height='24'/%3E%3Crect y='576' width='120' height='24'/%3E%3Crect y='600' width='144' height='24'/%3E%3Crect y='624' width='168' height='24'/%3E%3Crect y='648' width='192' height='24'/%3E%3Crect y='672' width='216' height='24'/%3E%3Crect y='696' width='240' height='24'/%3E%3Crect y='720' width='264' height='24'/%3E%3Crect y='744' width='288' height='24'/%3E%3Crect y='768' width='312' height='24'/%3E%3Crect y='792' width='336' height='24'/%3E%3Crect y='816' width='360' height='24'/%3E%3Crect y='840' width='384' height='24'/%3E%3Crect y='864' width='408' height='24'/%3E%3Crect y='888' width='432' height='24'/%3E%3Crect y='912' width='456' height='24'/%3E%3Crect y='936' width='480' height='24'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+        -webkit-mask-repeat: repeat-y, no-repeat; mask-repeat: repeat-y, no-repeat;
+        -webkit-mask-size: 480px 960px, max(var(--wipe-x), 0px) 100%; mask-size: 480px 960px, max(var(--wipe-x), 0px) 100%;
+        -webkit-mask-position: var(--wipe-x) 0, 0 0; mask-position: var(--wipe-x) 0, 0 0;
+        animation: pxWipe .7s cubic-bezier(.65, 0, .35, 1) both;
+    }
+    #header-placeholder > nav { view-transition-name: site-header; }
+    ::view-transition-group(site-header), ::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
+}
+@keyframes pxWipe { from { --wipe-x: -480px; } to { --wipe-x: 100vw; } }
+
+/* ---- クエストログ：活動カレンダーの縦線がスクロールに合わせて伸び、通過した月に✓ ---- */
+.cal-list::after {
+    content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px;
+    background: var(--sub); transform-origin: top; transform: scaleY(var(--prog, 1));
+}
+.js-motion .cal-list::after { transform: scaleY(var(--prog, 0)); }
+.cal-month::before { z-index: 1; transition: background .2s steps(2), transform .3s steps(3); }
+.js-motion .cal-month.is-passed::before { background: var(--sub); transform: scale(1.15); }
+.js-motion .cal-month.is-passed::after {
+    content: "✓"; position: absolute; left: 0; top: 6px; width: 16px; height: 16px; z-index: 2;
+    display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #fff; line-height: 1;
+    animation: pxPop .3s steps(3) both;
+}
+.cal-month.is-now .cal-month-label::after {
+    content: "NOW"; margin-left: .6em; padding: 1px 6px 0; vertical-align: .15em;
+    font-family: var(--ff-pixel); font-weight: 400; font-size: .7rem; letter-spacing: .08em;
+    color: #fff; background: var(--sb); border-radius: 3px;
+}
+.js-motion .cal-month.is-now .cal-month-label::after { animation: pxBlink 1s steps(1) infinite; }
+.js-motion .cal-month.is-now::before { animation: pxPulse 1.2s steps(2) infinite; }
+@keyframes pxPop { from { transform: scale(0); } 70% { transform: scale(1.4); } to { transform: none; } }
+@keyframes pxPulse { 50% { box-shadow: 0 0 0 5px rgba(127,150,194,0.35); } }
+
+/* ---- クエストログ：班の活動の流れを、左から順に「クリア」していく ---- */
+.js-motion .team-steps li {
+    transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1), background .2s steps(2), border-color .2s steps(2);
+    transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 260ms + 400ms), calc(var(--i, 0) * 260ms + 400ms);
+}
+.js-motion .team-steps li::before { transition: background .2s steps(2); transition-delay: calc(var(--i, 0) * 260ms + 400ms); }
+.js-motion .team-steps.is-in li { background: var(--sub-pale); border-color: var(--sub); }
+.js-motion .team-steps.is-in li::before { background: var(--sb); animation: pxPop .35s steps(3) both; animation-delay: calc(var(--i, 0) * 260ms + 400ms); }
+[data-bs-theme="dark"] .js-motion .team-steps.is-in li { background: rgba(127,150,194,0.18); }
+.js-motion .team-steps.is-in li:not(:last-child)::after { animation: pxNudge .8s steps(2) infinite; animation-delay: calc(var(--i, 0) * 260ms + 400ms); }
+@keyframes pxNudge { 50% { transform: translateX(3px); } }
+
+/* ---- 年タブを切り替えると、カードをトランプのように1枚ずつ配り直す ---- */
+.is-dealing > * { animation: pxDeal .55s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes pxDeal {
+    from { opacity: 0; transform: translate(-60px, -30px) rotate(-10deg) scale(.85); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---- ABOUT BIOMOD：受賞メダルが「実績解除」のように回転して現れ、光る ---- */
+.js-motion .project-awards .award-medal { position: relative; overflow: hidden; opacity: 0; }
+.js-motion .project-awards.is-unlocked .award-medal {
+    animation: pxUnlock .7s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i, 0) * 160ms);
+}
+.js-motion .project-awards.is-unlocked .award-medal::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%);
+    animation: pxShine .7s ease-out both; animation-delay: calc(var(--i, 0) * 160ms + 600ms);
+}
+@keyframes pxUnlock {
+    from { opacity: 0; transform: perspective(400px) rotateY(-540deg) scale(.4); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes pxShine { to { transform: translateX(120%); } }
