@@ -284,6 +284,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (reduce) return;   // ここから下は動きだけの演出
 
+        // ---- DNAのドット絵をうねうね動かす（幅8pxの縦切りに分けて、CSSで1本ずつ時間差で上下させる） ----
+        document.querySelectorAll('.pixel-divider').forEach(el => {
+            const build = () => {
+                const n = Math.ceil(el.clientWidth / 8);
+                if (el.childElementCount === n) return;
+                const frag = document.createDocumentFragment();
+                for (let i = 0; i < n; i++) {
+                    const seg = document.createElement('span');
+                    seg.className = 'dna-seg';
+                    seg.style.setProperty('--s', i);
+                    frag.appendChild(seg);
+                }
+                el.replaceChildren(frag);
+            };
+            build();
+            el.classList.add('is-wavy');
+            if ('ResizeObserver' in window) new ResizeObserver(build).observe(el);
+        });
+
         // ---- 数字のカウントアップ（data-count="100" data-count-delay="ミリ秒"） ----
         const countIO = new IntersectionObserver(entries => {
             entries.forEach(e => {
