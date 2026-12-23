@@ -1809,3 +1809,53 @@ a.na-share-btn { padding: 0; }
     .nb-feature { margin-bottom: 3rem; }
     .nb-year-label { gap: 12px; }
 }
+
+/* ---------- 3Dカード（member.html） ---------- */
+.card3d-block { margin-top: 1.5rem; }
+.card3d-frame { height: min(56vh, 440px); max-width: 340px; margin: 0 auto; }
+.card3d-stage {
+    display: block; position: relative; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: hidden;
+}
+.card3d-stage model-viewer { display: block; width: 100%; height: 100%; cursor: pointer; --poster-color: transparent; }
+.card3d-status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--bs-secondary-color); pointer-events: none; }
+.card3d-hint { margin: 0; text-align: center; font-size: .75rem; letter-spacing: .08em; color: var(--bs-secondary-color); }
+.card3d-ar {
+    position: absolute; right: 12px; bottom: 12px; padding: .6rem 1rem;
+    border: 1px solid var(--sub); border-radius: 999px; background: transparent; color: var(--brand-text); font-size: .75rem;
+}
+.card3d-toggle {
+    position: absolute; left: 50%; bottom: 48px; translate: -50% 0; padding: .6rem 1.2rem;
+    border: 0; border-radius: 999px; background: #1c3177; color: #fff; font-size: .8rem; white-space: nowrap;
+}
+.card3d-close, .card3d-fullhint, .card3d-fx, .card3d-sound { display: none; }
+/* 全画面 */
+.card3d-stage.is-full {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+    background: rgba(10, 15, 35, .97); color: #fff; animation: card3dFade .3s ease-out;
+}
+.card3d-stage.is-full::backdrop { background: transparent; }
+.card3d-stage.is-full model-viewer { cursor: grab; animation: card3dGrow .45s cubic-bezier(.2, .8, .2, 1); }
+.card3d-stage.is-full model-viewer:active { cursor: grabbing; }
+.card3d-stage.is-full .card3d-close {
+    display: grid; place-items: center; position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 48px; height: 48px;
+    border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 1.6rem; line-height: 1;
+}
+.card3d-stage.is-full .card3d-close:hover { background: rgba(255, 255, 255, .25); }
+.card3d-close:focus-visible, .card3d-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.card3d-stage.is-full .card3d-fullhint {
+    display: block; position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0;
+    text-align: center; font-size: .75rem; letter-spacing: .06em; color: rgba(255, 255, 255, .7); pointer-events: none;
+}
+.card3d-stage.is-full .card3d-ar { bottom: 56px; color: #fff; border-color: rgba(255, 255, 255, .5); }
+.card3d-stage.is-full .card3d-fx { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.card3d-stage.is-full .card3d-sound {
+    display: block; position: absolute; top: max(14px, env(safe-area-inset-top)); right: 74px; height: 48px; padding: 0 16px;
+    border: 0; border-radius: 24px; background: rgba(255, 255, 255, .12); color: #fff; font-family: var(--ff-pixel); font-size: .85rem;
+}
+.card3d-stage.is-full .card3d-sound:hover { background: rgba(255, 255, 255, .25); }
+/* 姫のジャンプ画像は余白が少なく大きく見えるので、普段の絵と同じ大きさ・位置にそろえる */
+.chara-visual img.is-pixel.is-jumping { scale: .7625; translate: 0 -2.4%; }
+@keyframes card3dFade { from { background-color: rgba(10, 15, 35, 0); } }
+@keyframes card3dGrow { from { opacity: 0; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .card3d-stage.is-full, .card3d-stage.is-full model-viewer { animation: none; } }

@@ -383,6 +383,33 @@
                             </dl>
                         </div>
                     </article>
+
+                    <!-- 3Dカード（2026年のタブの中だけに表示）
+                         タップで全画面に広がって開く。全画面ではドラッグで回転、ピンチ/ホイールで拡大、タップで開閉、×かEscで戻る
+                         動きは card3d.js、見た目は style.css の末尾
+                         ・差し替え：img/card/holiday-card.glb（表示用）と holiday-card.usdz（iPhoneのAR用） -->
+                    <div id="card" class="card3d-block">
+                        <div class="card3d-frame">
+                            <dialog open id="card3d-stage" class="card3d-stage" aria-label="miRNA Princessのカード">
+                                <model-viewer id="card3d" src="img/card/holiday-card.glb?v=3" ios-src="img/card/holiday-card.usdz?v=3"
+                                    alt="miRNA Princessのイラストが描かれた二つ折りカードの3Dモデル"
+                                    camera-controls touch-action="pan-y" interaction-prompt="none" disable-zoom disable-pan disable-tap
+                                    ar ar-modes="webxr scene-viewer quick-look"
+                                    camera-orbit="0deg 82deg auto" max-camera-orbit="auto auto 300%" shadow-intensity="0.8" exposure="1.1" tone-mapping="neutral"
+                                    animation-name="Fold" animation-crossfade-duration="0">
+                                    <button type="button" slot="ar-button" class="card3d-ar">ARで見る</button>
+                                </model-viewer>
+                                <p id="card3d-status" class="card3d-status" role="status" hidden></p>
+                                <!-- キーボード操作用（Tabキーで選んだときだけ見える） -->
+                                <button type="button" id="card3d-toggle" class="card3d-toggle visually-hidden-focusable" disabled>カードを大きく開く</button>
+                                <p class="card3d-fullhint">タップで開閉・ドラッグで回転・ピンチやホイールで拡大</p>
+                                <canvas id="card3d-fx" class="card3d-fx" aria-hidden="true"></canvas>
+                                <button type="button" id="card3d-sound" class="card3d-sound" aria-label="効果音" aria-pressed="false">♪ OFF</button>
+                                <button type="button" id="card3d-close" class="card3d-close" aria-label="閉じて元の画面に戻る">×</button>
+                            </dialog>
+                        </div>
+                        <p class="card3d-hint">タップで開く・ドラッグで回転</p>
+                    </div>
                 </div>
 
                 <!-- 2025年度 -->
@@ -418,6 +445,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="main.js"></script>
+    <script src="card3d.js?v=5"></script>
 </body>
 
 </html>
