@@ -1,0 +1,5 @@
+# Macが自動で作るファイル
+.DS_Store
+
+# Claudeの作業用ファイル
+Claude outputs/
