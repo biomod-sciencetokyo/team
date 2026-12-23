@@ -386,7 +386,6 @@
             if (n.category && cats.indexOf(n.category) < 0) cats.push(n.category);
             document.title = n.title + ' | BIOMOD Team Science Tokyo';
             var newer = all[idx - 1], older = all[idx + 1];
-            var pageUrl = location.href.split('#')[0];
 
             function navCard(item, dir) {
                 if (!item) return '<span class="na-nav-empty" aria-hidden="true"></span>';
@@ -403,25 +402,9 @@
                 '</header>' +
                 galleryHtml(imagesOf(n).map(function (p) { return '../' + p; }), n.title) +
                 '<div class="na-body news-content">' + renderBody(n.body, '../') + '</div>' +
-                '<div class="na-share">' +
-                '<span class="na-share-label">SHARE</span>' +
-                '<a class="na-share-btn" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(n.title) + '&url=' + encodeURIComponent(pageUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア"><img src="../logo/x.jpeg" alt=""></a>' +
-                '<button type="button" class="na-share-btn na-copy" aria-label="記事のリンクをコピー">LINK</button>' +
-                '<span class="na-toast" role="status" aria-live="polite"></span>' +
-                '</div>' +
                 '<nav class="na-nav" aria-label="前後の記事">' + navCard(newer, 'newer') + navCard(older, 'older') + '</nav>' +
                 '<div class="na-back"><a href="../news.html" class="btn-sb">ニュース一覧へ</a></div>';
             initMedia(el);
-
-            var copy = el.querySelector('.na-copy'), toast = el.querySelector('.na-toast');
-            copy.addEventListener('click', function () {
-                var done = function () {
-                    toast.textContent = '▶ リンクをコピーしました';
-                    toast.classList.remove('is-show'); void toast.offsetWidth; toast.classList.add('is-show');
-                };
-                if (navigator.clipboard) navigator.clipboard.writeText(pageUrl).then(done, function () { window.prompt('この記事のリンク', pageUrl); });
-                else window.prompt('この記事のリンク', pageUrl);
-            });
         }).catch(function () {
             el.innerHTML = '<p class="text-center my-5">記事を読み込めませんでした。</p>';
         });

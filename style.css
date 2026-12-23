@@ -73,14 +73,14 @@ body { padding-top: var(--nav-h); }
 html { scroll-behavior: smooth; }
 
 /* フッターのリンクホバー時アニメーション */
-.footer-link {
-    display: inline-block; /* 動きを安定させ、transformを有効にするため追加 */
-    transition: color 0.2s, transform 0.2s;
+.footer-link { position: relative; display: inline-block; transition: color 0.2s; }
+.footer-link:hover { color: #7f96c2 !important; }
+/* ホバー中は左の余白に「▶」を重ねて出す（文字の位置は動かさない） */
+.footer-link::before {
+    content: "▶"; position: absolute; right: 100%; top: 50%; translate: 0 -50%; margin-right: 5px;
+    font-size: .55em; line-height: 1; opacity: 0; transition: opacity .1s;
 }
-.footer-link:hover {
-    color: #7f96c2 !important;
-    transform: translateX(6px); /* padding-left の代わりに、右方向へ6px移動させる */
-}
+.footer-link:hover::before { opacity: 1; animation: pxBlink .8s steps(1) infinite; }
 
 /* =========================================
    ダークモード / ライトモード
@@ -283,46 +283,29 @@ body, section, article, .news-item {
     line-height: 1.6;
 }
 
-/* 班ごとの活動の流れ（ステップ） */
+/* 班ごとの活動の流れ：4つの段階を等分に並べ、番号の丸を線でつなぐ工程図（スマホは縦） */
 .team-steps {
-    list-style: none;
-    counter-reset: step;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 6px;
-    padding: 0;
-    margin: 20px 0 0;
+    --step-ink: var(--sb);
+    list-style: none; counter-reset: step;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 26px 0 0; padding: 20px 22px 18px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px;
 }
+[data-bs-theme="dark"] .team-steps { --step-ink: var(--sub); }
 .team-steps li {
-    counter-increment: step;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--brand-text);
-    background: var(--site-bg-alt);
-    border: 1px solid var(--bs-border-color);
-    border-radius: 999px;
-    padding: 4px 12px 4px 4px;
+    position: relative; counter-increment: step; padding: 38px 12px 0 0;
+    font-size: .86rem; font-weight: 700; line-height: 1.55; color: var(--brand-text);
 }
 .team-steps li::before {
-    content: counter(step);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #7f96c2;
-    color: #fff;
-    font-size: 0.75rem;
+    content: counter(step, decimal-leading-zero);
+    position: absolute; top: 0; left: 0; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--ff-en); font-size: .72rem; font-weight: 800; letter-spacing: .02em;
+    color: #fff; background: var(--step-ink); border: 1.5px solid var(--step-ink);
 }
-.team-steps li:not(:last-child)::after {
-    content: "→";
-    margin-left: 6px;
-    margin-right: -6px;
-    color: #7f96c2;
+.team-steps li:not(:last-child)::after {   /* 次の段階への線 */
+    content: ""; position: absolute; top: 13px; left: 34px; right: 6px; height: 2px;
+    background: var(--step-ink); opacity: .55;
 }
 
 /* ページ内ジャンプ（activity.html上部） */
@@ -822,27 +805,6 @@ body.is-top-page .site-header:not(.is-scrolled) { background-color: transparent 
 body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rgba(255,255,255,0.12); }
 .site-header.is-scrolled { background-color: rgba(28, 49, 119, 0.88) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 
-/* ---------- ABOUT BIOMOD：プロジェクト ---------- */
-.project-block { position: relative; padding: 56px 48px; margin-bottom: 40px; overflow: hidden; }
-.project-block::before {
-    content: attr(data-year); position: absolute; right: -10px; top: -30px;
-    font-family: var(--ff-en); font-weight: 800; font-size: 11rem; line-height: 1;
-    color: transparent; -webkit-text-stroke: 1px rgba(127,150,194,0.25); pointer-events: none;
-}
-.project-block > * { position: relative; }
-.year-badge {
-    display: inline-flex; align-items: center; gap: .6em; padding: 7px 18px; border-radius: 999px;
-    font-family: var(--ff-en); font-weight: 700; letter-spacing: .2em; font-size: .8rem;
-    color: #fff; background: var(--sb);
-}
-.project-award { display: inline-block; margin-left: .6rem; vertical-align: middle; }
-.project-award .award-medal { margin: 0; background: var(--sub-pale); }
-[data-bs-theme="dark"] .project-award .award-medal { background: rgba(255,255,255,0.08); }
-.project-award .award-medal.gold { color: var(--gold); }
-.project-award .award-medal.bronze { color: var(--bronze); }
-[data-bs-theme="dark"] .project-award .award-medal.gold { color: var(--gold-light); }
-[data-bs-theme="dark"] .project-award .award-medal.bronze { color: var(--bronze-light); }
-@media (max-width: 767.98px) { .project-block { padding: 40px 22px; } .project-block::before { font-size: 6.5rem; top: -10px; } }
 
 /* 説明カード（BIOMODとは？ など） */
 .intro-card { padding: 44px 48px; }
@@ -871,6 +833,27 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 .contact-mail { font-family: var(--ff-en); font-weight: 700; font-size: clamp(1.2rem, 3.4vw, 1.8rem); color: var(--brand-text); letter-spacing: .03em; word-break: break-all; }
 .access-list dt { font-family: var(--ff-en); font-size: .75rem; letter-spacing: .25em; color: var(--sub); font-weight: 700; margin-bottom: .3rem; }
 .access-list dd { margin-bottom: 1.3rem; line-height: 1.9; }
+
+/* 活動ページ：班の見出し（ドット絵アイコンのタイル + 班名 + タイトル） */
+.team-head { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.team-icon {
+    flex-shrink: 0; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--sub-pale); box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-bs-theme="dark"] .team-icon { background: rgba(127,150,194,0.14); }
+.team-icon .px-icon { --s: 36px; }
+.team-name { margin: 0; font-size: 2.2rem; font-weight: 900; line-height: 1.15; letter-spacing: .02em; color: var(--brand-text); }
+.team-catch { margin: 6px 0 0; font-size: 1rem; font-weight: 700; line-height: 1.5; color: var(--sub); }
+.team-text { margin: 0; font-size: .95rem; line-height: 1.95; color: var(--bs-secondary-color); }
+@media (max-width: 575.98px) {
+    .team-icon { width: 54px; height: 54px; border-radius: 14px; }
+    .team-icon .px-icon { --s: 30px; }
+    .team-name { font-size: 1.8rem; }
+    .team-catch { font-size: .92rem; }
+    .team-steps { grid-template-columns: 1fr; padding: 18px 18px 6px; }
+    .team-steps li { display: flex; align-items: center; min-height: 28px; padding: 0 0 18px 42px; }
+    .team-steps li:not(:last-child)::after { top: 32px; bottom: 2px; left: 13px; right: auto; width: 2px; height: auto; }
+}
 
 /* 活動ページ：班の写真 */
 .team-photo { border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; box-shadow: var(--shadow-lg); position: relative; }
@@ -977,7 +960,7 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 .is-pixel { image-rendering: pixelated; }
 
 /* ---- 小さなラベルをドット文字に ---- */
-.sec-num, .page-hero-eyebrow, .hero-eyebrow, .photo-tile-num, .year-badge, .award-medal, .member-role, .footer-heading, .chara-name-en {
+.sec-num, .page-hero-eyebrow, .hero-eyebrow, .photo-tile-num, .award-medal, .member-role, .footer-heading, .chara-name-en {
     font-family: var(--ff-pixel); font-weight: 400;
 }
 
@@ -988,13 +971,18 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     font-size: .6em; opacity: 0; transition: opacity .1s;
 }
 .site-nav .nav-link:hover::before { opacity: 1; animation: pxBlink .8s steps(1) infinite; }
+/* 「▶」は文字の外の余白に重ねて出す（文字の位置は動かさない） */
 .btn-sb::before {
-    content: "▶"; font-size: .7em; width: 0; overflow: hidden; margin-right: -.7em;
-    transition: width .15s steps(2), margin .15s steps(2);
+    content: "▶"; position: absolute; left: 1em; top: 50%; translate: 0 -50%;
+    font-size: .6em; line-height: 1; opacity: 0; transition: opacity .1s;
 }
-.btn-sb:hover::before { width: 1em; margin-right: 0; animation: pxBlink .8s steps(1) infinite; }
+.btn-sb:hover::before { opacity: 1; animation: pxBlink .8s steps(1) infinite; }
 .activity-jump a { position: relative; }
-.activity-jump a:hover::before { content: "▶ "; font-size: .75em; animation: pxBlink .8s steps(1) infinite; }
+.activity-jump a::before {
+    content: "▶"; position: absolute; left: 5px; top: 50%; translate: 0 -50%;
+    font-size: .55em; line-height: 1; opacity: 0; transition: opacity .1s;
+}
+.activity-jump a:hover::before { opacity: 1; animation: pxBlink .8s steps(1) infinite; }
 
 /* ---- DNAの区切り線（ドット絵） ---- */
 .pixel-divider {
@@ -1101,8 +1089,6 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 
 /* ---- 写真タイル・班バッジのアイコン ---- */
 .photo-tile .px-icon { --c1: #fff; --c2: var(--sub-soft); margin-bottom: 8px; display: block; }
-.team-badge { display: inline-flex; align-items: center; gap: 8px; }
-.team-badge .px-icon { --s: 16px; --c1: #fff; --c2: var(--sb-deep); }
 
 /* ---- メンバー：「パーティー」風のステータスカード ---- */
 /* 「▶」は名前の左の余白に重ねて出す（名前の位置は動かさない） */
@@ -1119,9 +1105,6 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     -webkit-mask: var(--l1) center / 100% 100% no-repeat; mask: var(--l1) center / 100% 100% no-repeat;
 }
 
-.project-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
-.project-awards .award-medal { margin: 0; background: var(--sub-pale); color: #7a5c17; }
-[data-bs-theme="dark"] .project-awards .award-medal { background: rgba(255,255,255,0.08); color: var(--gold-light); }
 .hero-stat-num { font-size: 1.4rem; }
 @media (max-width: 1199.98px) { .hero-stat-label { font-size: .74rem; } }
 @media (max-width: 991.98px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
@@ -1306,10 +1289,6 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 }
 .hscroll-gap i { width: 2px; height: 120px; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.4) 0 6px, transparent 6px 12px); }
 .hscroll-gap small { margin-top: 6px; font-family: var(--ff-jp); font-size: .7rem; font-weight: 500; letter-spacing: .04em; line-height: 1.6; text-align: center; color: rgba(255,255,255,0.55); }
-/* ABOUT BIOMOD：当時のWikiについての注意書き */
-.history-note { max-width: 720px; margin-bottom: 3rem; font-size: .82rem; line-height: 1.8; color: var(--bs-secondary-color); text-align: center; }
-/* ABOUT BIOMOD：チーム名 */
-.project-team { margin: 12px 0 0; font-family: var(--ff-en); font-size: .9rem; font-weight: 600; letter-spacing: .04em; color: var(--sub); }
 .hscroll .award-card { display: flex; flex-direction: column; }
 .hscroll .award-card:not(.is-current) .award-link { pointer-events: none; }   /* 横のカードはクリックで真ん中へ移動 */
 /* カードどうしをつなぐ線（年表らしく） */
@@ -1336,6 +1315,165 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     .hscroll-nav { flex-direction: column; align-items: stretch; gap: 14px; }
     .hscroll-steps { justify-content: center; }
     .hscroll-arrows { display: none; }   /* スマホはスワイプと年のボタンで操作 */
+}
+
+/* ---- ABOUT BIOMOD：プロジェクトの横スクロール（2章：ERA 1 / ERA 2） ---- */
+.stage-select {
+    --stage-w: min(1080px, 80vw);
+    --stage-ink: var(--sb);
+    position: relative; margin-top: 72px; scroll-margin-top: var(--nav-h);
+    background:
+        radial-gradient(rgba(127,150,194,0.18) 1px, transparent 1.6px) 0 0 / 20px 20px,
+        linear-gradient(180deg, var(--surface-2), var(--surface) 70%);
+    border-block: 1px solid var(--line);
+}
+[data-bs-theme="dark"] .stage-select { --stage-ink: var(--sub); }
+.stage-inner { position: relative; overflow: hidden; padding: 56px 0 40px; }
+.stage-head-wrap, .stage-viewport, .stage-map { position: relative; z-index: 1; }
+.stage-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 28px; }
+.stage-ctrl { display: flex; align-items: flex-end; gap: 22px; }
+.stage-counter { margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; color: var(--brand-text); line-height: 1; white-space: nowrap; }
+.stage-counter-label { font-family: var(--ff-pixel); font-size: .74rem; letter-spacing: .16em; color: var(--sub); }
+.stage-counter b { font-family: var(--ff-en); font-weight: 800; font-size: 2.2rem; letter-spacing: .02em; color: var(--brand-text); }
+.stage-select[data-era="1"] .stage-counter-label, .stage-select[data-era="1"] .stage-counter b { color: var(--bronze); }
+[data-bs-theme="dark"] .stage-select[data-era="1"] .stage-counter-label, [data-bs-theme="dark"] .stage-select[data-era="1"] .stage-counter b { color: var(--bronze-light); }
+.stage-arrows { display: flex; gap: 10px; }
+.stage-arrow {
+    width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+    font-family: var(--ff-en); font-size: 1.1rem; line-height: 1; color: var(--brand-text);
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md);
+    transition: background .25s, color .25s, border-color .25s, opacity .25s;
+}
+.stage-arrow:hover:not(:disabled) { background: var(--sb); border-color: var(--sb); color: #fff; }
+.stage-arrow:disabled { opacity: .35; cursor: default; box-shadow: none; }
+
+/* ステージの列 */
+.stage-viewport {
+    outline: none; perspective: 2000px; cursor: grab;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.stage-viewport::-webkit-scrollbar { display: none; }
+.stage-viewport.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.stage-viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--sub); }
+.stage-track {
+    position: relative; display: flex; align-items: stretch; gap: 40px; width: max-content;
+    padding: 10px calc((100vw - var(--stage-w)) / 2) 28px;
+}
+.stage {
+    --d: 0; --ad: 0;
+    position: relative; flex: 0 0 auto; width: var(--stage-w); scroll-snap-align: center; scroll-margin-top: calc(var(--nav-h) + 140px);
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center;
+    padding: 36px 40px; border-radius: 20px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md);
+    opacity: calc(1 - var(--ad) * .5);
+    transform: rotateY(calc(var(--d) * -6deg)) scale(calc(1 - var(--ad) * .06));
+    transition: box-shadow .4s ease;
+}
+.stage::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--stage-ink); }   /* 上の細い帯で章の色 */
+.stage.is-current { box-shadow: var(--shadow-lg); }
+.stage:not(.is-current) { cursor: pointer; }
+.stage:not(.is-current) :is(a, iframe) { pointer-events: none; }   /* 横のステージはクリックで真ん中へ */
+.stage.is-history { --stage-ink: var(--bronze); }
+[data-bs-theme="dark"] .stage.is-history { --stage-ink: var(--bronze-light); }
+
+.stage-info { min-width: 0; }
+.stage-top { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.stage-year { font-family: var(--ff-en); font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--brand-text); }
+.stage-medals { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 12px; }
+.stage-medals .award-medal { margin: 0; font-size: .72rem; padding: 3px 10px; background: var(--sub-pale); color: #7a5c17; }
+.stage-medals .award-medal.bronze { color: #8a5a2b; }
+[data-bs-theme="dark"] .stage-medals .award-medal { background: rgba(255,255,255,0.08); color: var(--gold-light); }
+[data-bs-theme="dark"] .stage-medals .award-medal.bronze { color: var(--bronze-light); }
+.stage-title { margin: 0; font-family: var(--ff-en); font-weight: 800; font-size: 1.6rem; line-height: 1.25; color: var(--brand-text); }
+.stage-sub-en { margin: 6px 0 0; font-family: var(--ff-en); font-weight: 600; font-size: .9rem; line-height: 1.45; color: var(--brand-text); opacity: .85; }
+.stage-sub { margin: 6px 0 0; font-size: .82rem; font-weight: 700; color: var(--sub); }
+.stage-team { margin: 8px 0 0; font-family: var(--ff-en); font-size: .76rem; font-weight: 600; letter-spacing: .06em; color: var(--bs-secondary-color); }
+.stage-text { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.stage-text p { margin: 0 0 .6em; font-size: .86rem; line-height: 1.85; color: var(--bs-secondary-color); }
+.stage-text p:last-child { margin-bottom: 0; }
+.stage-link {
+    display: inline-flex; align-items: center; gap: .5em; margin-top: 18px; padding: 8px 20px; border-radius: 999px;
+    font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-decoration: none;
+    color: var(--brand-text); box-shadow: inset 0 0 0 1.5px var(--sub);
+    transition: background .25s, color .25s, box-shadow .25s;
+}
+.stage-link::after { content: "↗"; font-family: var(--ff-en); }
+.stage-link:hover { background: var(--sb); color: #fff; box-shadow: inset 0 0 0 1.5px var(--sb); }
+
+/* 動画 */
+.stage-media { position: relative; min-width: 0; }
+.stage-screen { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 12px; box-shadow: var(--shadow-md); }
+.stage-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* 章の扉（ERA 1 / ERA 2）：章の色のカード。端で見切れても隣のカードと同じように見える */
+.stage-era {
+    --era: var(--sb-deep);
+    flex: 0 0 auto; align-self: stretch; width: 280px; scroll-snap-align: center; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px;
+    padding: 32px 28px; border-radius: 20px; color: rgba(255,255,255,0.78);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--era) 88%, #fff), var(--era));
+    box-shadow: var(--shadow-md);
+}
+.stage-era.is-era1 { --era: #6b4a2b; }
+.stage-era-no { font-family: var(--ff-pixel); font-size: .8rem; letter-spacing: .22em; line-height: 1; color: var(--gold-light); }
+.stage-era-name { font-family: var(--ff-en); font-weight: 800; font-size: 2rem; line-height: 1.05; color: #fff; }
+.stage-era-years { font-family: var(--ff-en); font-weight: 600; font-size: .9rem; letter-spacing: .12em; color: rgba(255,255,255,0.7); }
+.stage-era p { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.22); font-size: .8rem; line-height: 1.8; }
+.stage-warp { margin-bottom: 18px; font-family: var(--ff-en); font-weight: 700; font-size: .72rem; letter-spacing: .2em; color: rgba(255,255,255,0.55); }
+.stage-warp small { display: block; margin-top: 4px; font-size: .72rem; letter-spacing: .1em; }
+
+/* 下のマップ（年のボタン） */
+.stage-map { position: relative; margin-top: 22px; padding-top: 50px; }
+.stage-map-nodes { position: relative; display: flex; align-items: flex-start; gap: 14px; }
+.stage-map-era { position: relative; flex: 3; }
+.stage-map-era.is-era2 { flex: 4; }
+.stage-map-label {
+    position: absolute; left: 0; right: 0; top: -40px; padding-bottom: 6px; border-bottom: 1px solid var(--sub);
+    font-family: var(--ff-pixel); font-size: .7rem; letter-spacing: .14em; color: var(--sub);
+}
+.stage-map-era.is-era1 .stage-map-label { color: var(--bronze); border-color: var(--bronze); }
+.stage-map-row { position: relative; display: flex; justify-content: space-between; }
+.stage-map-row::before {   /* 章ごとの線（2013と2023のあいだは途切れる） */
+    content: ""; position: absolute; left: 7px; right: 7px; top: 6px; height: 2px;
+    background: color-mix(in srgb, var(--sub) 45%, transparent);
+}
+.stage-map-era.is-era1 .stage-map-row::before { background: color-mix(in srgb, var(--bronze) 45%, transparent); }
+.stage-node {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 0; border: 0; background: none; color: var(--bs-secondary-color);
+    font-family: var(--ff-en); font-weight: 700; font-size: .78rem; letter-spacing: .06em;
+}
+.stage-node::before {
+    content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--sub);
+    transition: transform .3s ease, background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.stage-node.is-history::before { border-color: var(--bronze); }
+.stage-node.is-cleared::before { background: var(--sub); }
+.stage-node.is-history.is-cleared::before { background: var(--bronze); }
+.stage-node:hover::before { transform: scale(1.2); }
+.stage-node.is-current { color: var(--brand-text); }
+.stage-node.is-current::before { background: var(--gold); border-color: var(--gold); transform: scale(1.25); box-shadow: 0 0 0 5px rgba(232,207,134,0.3); }
+.stage-node-warp { align-self: flex-start; height: 14px; display: flex; align-items: center; font-size: .9rem; line-height: 1; color: var(--bs-secondary-color); }
+
+.stage-note { max-width: 760px; margin: 22px auto 80px; font-size: .78rem; line-height: 1.85; text-align: center; color: var(--bs-secondary-color); scroll-margin-top: calc(var(--nav-h) + 20px); }
+
+@media (max-width: 991.98px) {
+    .stage-select { --stage-w: min(640px, 86vw); }
+    .stage-track { gap: 20px; }
+    .stage { grid-template-columns: 1fr; gap: 22px; padding: 28px 22px 24px; transform: scale(calc(1 - var(--ad) * .06)); }
+    .stage-year { font-size: 2.1rem; }
+    .stage-title { font-size: 1.35rem; }
+    .stage-counter b { font-size: 1.9rem; }
+    .stage-era { width: min(240px, 66vw); padding: 24px 20px; }
+    .stage-era-name { font-size: 1.6rem; }
+    .stage-arrows { display: none; }   /* スマホはスワイプとマップで操作 */
+    .stage-map-label { font-size: .6rem; letter-spacing: .06em; }
+    .stage-node { font-size: .66rem; }
+}
+@media (max-width: 575.98px) {
+    .stage-head { flex-direction: column; align-items: flex-start; }
+    .stage-counter { align-items: flex-start; }
+    .stage-node span { writing-mode: vertical-rl; }
 }
 
 /* ---- 4つの班：スマホでは横スワイプ ---- */
@@ -1526,17 +1664,21 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 @keyframes pxPop { from { transform: scale(0); } 70% { transform: scale(1.4); } to { transform: none; } }
 @keyframes pxPulse { 50% { box-shadow: 0 0 0 5px rgba(127,150,194,0.35); } }
 
-/* ---- クエストログ：班の活動の流れを、左から順に「クリア」していく ---- */
-.js-motion .team-steps li {
-    transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1), background .2s steps(2), border-color .2s steps(2);
-    transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 260ms + 400ms), calc(var(--i, 0) * 260ms + 400ms);
+/* ---- 班の活動の流れ：画面に入ると、左から順に番号が色づき、線が伸びる ---- */
+.js-motion .team-steps li { transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * 120ms); }
+.js-motion .team-steps li::before {
+    color: var(--step-ink); background: var(--surface);
+    transition: background .35s ease, color .35s ease; transition-delay: calc(var(--i, 0) * 280ms + 350ms);
 }
-.js-motion .team-steps li::before { transition: background .2s steps(2); transition-delay: calc(var(--i, 0) * 260ms + 400ms); }
-.js-motion .team-steps.is-in li { background: var(--sub-pale); border-color: var(--sub); }
-.js-motion .team-steps.is-in li::before { background: var(--sb); animation: pxPop .35s steps(3) both; animation-delay: calc(var(--i, 0) * 260ms + 400ms); }
-[data-bs-theme="dark"] .js-motion .team-steps.is-in li { background: rgba(127,150,194,0.18); }
-.js-motion .team-steps.is-in li:not(:last-child)::after { animation: pxNudge .8s steps(2) infinite; animation-delay: calc(var(--i, 0) * 260ms + 400ms); }
-@keyframes pxNudge { 50% { transform: translateX(3px); } }
+.js-motion .team-steps.is-in li::before { color: #fff; background: var(--step-ink); }
+.js-motion .team-steps li:not(:last-child)::after {
+    transform: scaleX(0); transform-origin: 0 50%;
+    transition: transform .45s ease; transition-delay: calc(var(--i, 0) * 280ms + 500ms);
+}
+.js-motion .team-steps.is-in li:not(:last-child)::after { transform: none; }
+@media (max-width: 575.98px) {
+    .js-motion .team-steps li:not(:last-child)::after { transform: scaleY(0); transform-origin: 50% 0; }
+}
 
 /* ---- 年タブを切り替えると、カードをトランプのように1枚ずつ配り直す ---- */
 .is-dealing > * { animation: pxDeal .55s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
@@ -1546,11 +1688,11 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 }
 
 /* ---- ABOUT BIOMOD：受賞メダルが「実績解除」のように回転して現れ、光る ---- */
-.js-motion .project-awards .award-medal { position: relative; overflow: hidden; opacity: 0; }
-.js-motion .project-awards.is-unlocked .award-medal {
+.js-motion .stage-medals .award-medal { position: relative; overflow: hidden; opacity: 0; }
+.js-motion .stage-medals.is-unlocked .award-medal {
     animation: pxUnlock .7s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i, 0) * 160ms);
 }
-.js-motion .project-awards.is-unlocked .award-medal::after {
+.js-motion .stage-medals.is-unlocked .award-medal::after {
     content: ""; position: absolute; inset: 0; transform: translateX(-120%);
     background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%);
     animation: pxShine .7s ease-out both; animation-delay: calc(var(--i, 0) * 160ms + 600ms);
@@ -1642,27 +1784,8 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 .na-body li + li { margin-top: .3rem; }
 .na-body li::before { content: "▶"; position: absolute; left: 0; top: .1em; font-size: .7em; color: var(--sub); }
 
-/* 共有 */
-.na-share { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
-.na-share-label { font-family: var(--ff-pixel); font-size: .8rem; letter-spacing: .14em; color: var(--sub); margin-right: 4px; }
-.na-share-btn {
-    display: inline-grid; place-items: center; height: 38px; min-width: 38px; padding: 0 12px;
-    border: 2px solid var(--brand-text); border-radius: 6px; background: transparent; overflow: hidden;
-    font-family: var(--ff-pixel); font-size: .78rem; letter-spacing: .08em; color: var(--brand-text); text-decoration: none;
-    transition: transform .2s steps(2), background .2s steps(2), color .2s steps(2);
-}
-.na-share-btn img { width: 22px; height: 22px; border-radius: 4px; }
-a.na-share-btn { padding: 0; }
-.na-share-btn:hover { transform: translateY(-2px); background: var(--brand-text); color: var(--surface); }
-.na-toast {
-    font-family: var(--ff-pixel); font-size: .78rem; color: var(--brand-text);
-    opacity: 0; transform: translateY(4px);
-}
-.na-toast.is-show { animation: naToast 2.4s steps(4) forwards; }
-@keyframes naToast { 10%, 80% { opacity: 1; transform: none; } to { opacity: 0; transform: none; } }
-
 /* 前後の記事 */
-.na-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 2rem; }
+.na-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 2.6rem; padding-top: 1.8rem; border-top: 1px solid var(--line); }
 .na-nav-card {
     display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 14px;
     border: 1px solid var(--line); background: var(--surface-2); color: inherit; text-decoration: none;

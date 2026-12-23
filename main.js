@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (e.isIntersecting) { e.target.classList.add('is-unlocked'); medalIO.unobserve(e.target); }
             });
         }, { threshold: 0.6 });
-        document.querySelectorAll('.project-awards').forEach(el => {
+        document.querySelectorAll('.stage-medals').forEach(el => {
             [...el.children].forEach((c, i) => c.style.setProperty('--i', i));
             medalIO.observe(el);
         });
@@ -459,8 +459,6 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             const update = () => {
-                const m = vp.scrollWidth - vp.clientWidth;
-                if (fill) fill.style.transform = `scaleX(${m > 0 ? vp.scrollLeft / m : 0})`;
                 // 画面の真ん中に一番近いカードを「今の年」にする
                 const mid = vp.scrollLeft + vp.clientWidth / 2;
                 let bestD = Infinity;
@@ -520,6 +518,98 @@ document.addEventListener('DOMContentLoaded', () => {
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => center(current));
         });
 
+        // ---- ABOUT BIOMOD：プロジェクトの横スクロール（[data-stage]） ----
+        // 普通の横スクロール（1枚ずつ止まる）。縦スクロールでは動かさない
+        // ・スマホ：指でスワイプ / PC：◀▶・下のマップ・マウスでドラッグ・トラックパッドの横スクロール・キーボードの←→
+        document.querySelectorAll('[data-stage]').forEach(sec => {
+            const vp = sec.querySelector('.stage-viewport');
+            const stages = [...sec.querySelectorAll('.stage')];
+            const nodes = [...sec.querySelectorAll('[data-stage-to]')];
+            const count = sec.querySelector('[data-stage-count]');
+            const eraLabel = sec.querySelector('[data-stage-era]');
+            const prev = sec.querySelector('[data-stage-prev]');
+            const next = sec.querySelector('[data-stage-next]');
+            const ERA_NAMES = { 1: 'ERA 1 · TOKYO TECH', 2: 'ERA 2 · CURRENT TEAM' };
+            let current = -1;
+
+            const centerOf = st => st.offsetLeft + st.offsetWidth / 2;
+            const goTo = (i, instant) => {
+                i = clamp(i, 0, stages.length - 1);
+                vp.scrollTo({ left: centerOf(stages[i]) - vp.clientWidth / 2, behavior: instant || reduce ? 'instant' : 'smooth' });
+            };
+
+            const setCurrent = i => {
+                if (i === current) return;
+                current = i;
+                const st = stages[i];
+                stages.forEach((s, k) => s.classList.toggle('is-current', k === i));
+                nodes.forEach((n, k) => { n.classList.toggle('is-current', k === i); n.classList.toggle('is-cleared', k < i); });
+                sec.dataset.era = st.dataset.era;
+                if (count) count.textContent = st.dataset.year;
+                if (eraLabel) eraLabel.textContent = ERA_NAMES[st.dataset.era] || '';
+                if (prev) prev.disabled = i === 0;
+                if (next) next.disabled = i === stages.length - 1;
+            };
+
+            // 真ん中からの距離（-1〜1）を各ステージに渡し、CSSで奥行きや薄さを付ける
+            const render = () => {
+                const mid = vp.scrollLeft + vp.clientWidth / 2;
+                let best = 0, bestD = Infinity;
+                stages.forEach((s, k) => {
+                    const d = (centerOf(s) - mid) / s.offsetWidth;
+                    const cd = clamp(d, -1, 1);
+                    s.style.setProperty('--d', cd.toFixed(3));
+                    s.style.setProperty('--ad', Math.abs(cd).toFixed(3));
+                    if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = k; }
+                });
+                setCurrent(best);
+            };
+
+            nodes.forEach(n => n.addEventListener('click', () => goTo(+n.dataset.stageTo)));
+            if (prev) prev.addEventListener('click', () => goTo(current - 1));
+            if (next) next.addEventListener('click', () => goTo(current + 1));
+            vp.addEventListener('keydown', e => {
+                if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+            });
+            stages.forEach((s, k) => s.addEventListener('click', () => { if (!dragged && k !== current) goTo(k); }));
+            // 章の扉をクリックすると、その扉を真ん中へ
+            sec.querySelectorAll('.stage-era').forEach(e => e.addEventListener('click', () => {
+                if (!dragged) vp.scrollTo({ left: centerOf(e) - vp.clientWidth / 2, behavior: reduce ? 'instant' : 'smooth' });
+            }));
+
+            // マウスでドラッグして動かす（タッチ操作は端末のスワイプに任せる）
+            let dragging = false, dragged = false, startX = 0, startLeft = 0;
+            vp.addEventListener('pointerdown', e => {
+                if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a, button, iframe')) return;
+                dragging = true; dragged = false; startX = e.clientX; startLeft = vp.scrollLeft;
+            });
+            window.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                const dx = e.clientX - startX;
+                if (!dragged && Math.abs(dx) > 5) { dragged = true; vp.classList.add('is-dragging'); }
+                if (dragged) vp.scrollLeft = startLeft - dx;
+            });
+            window.addEventListener('pointerup', () => {
+                if (!dragging) return;
+                dragging = false;
+                vp.classList.remove('is-dragging');
+                if (dragged) { render(); goTo(current); setTimeout(() => { dragged = false; }, 0); }
+            });
+
+            vp.addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+
+            // 最初は最新の年。HOMEの「詳しく」（#project-年）から来たときはその年。画面幅が変わっても今の年を真ん中に保つ
+            const fromHash = () => stages.findIndex(s => '#' + s.id === location.hash);
+            const start = () => { const h = fromHash(); goTo(h >= 0 ? h : stages.length - 1, true); render(); };
+            start();
+            window.addEventListener('resize', () => { if (current >= 0) goTo(current, true); });
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => goTo(current, true));
+            window.addEventListener('hashchange', () => {
+                const i = fromHash();
+                if (i >= 0) { sec.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' }); goTo(i); }
+            });
+        });
         requestTick();
     });
 })();
