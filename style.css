@@ -1940,7 +1940,7 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     display: block; position: relative; width: 100%; height: 100%; max-width: none; max-height: none;
     margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: hidden;
 }
-.card3d-stage model-viewer { display: block; width: 100%; height: 100%; cursor: pointer; --poster-color: transparent; }
+.card3d-stage model-viewer { display: block; position: relative; width: 100%; height: 100%; cursor: pointer; --poster-color: transparent; }
 .card3d-status { position: absolute; inset: 0; margin: auto; height: 1.5em; text-align: center; color: var(--bs-secondary-color); pointer-events: none; }
 .card3d-hint { margin: 0; text-align: center; font-size: .75rem; letter-spacing: .08em; color: var(--bs-secondary-color); }
 .card3d-ar {
@@ -1955,7 +1955,7 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
 /* 全画面 */
 .card3d-stage.is-full {
     position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
-    background: rgba(10, 15, 35, .97); color: #fff; animation: card3dFade .3s ease-out;
+    background: #0a0f23; color: #fff; animation: card3dFade .3s ease-out;
 }
 .card3d-stage.is-full::backdrop { background: transparent; }
 .card3d-stage.is-full model-viewer { cursor: grab; animation: card3dGrow .45s cubic-bezier(.2, .8, .2, 1); }
@@ -1971,7 +1971,7 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     text-align: center; font-size: .75rem; letter-spacing: .06em; color: rgba(255, 255, 255, .7); pointer-events: none;
 }
 .card3d-stage.is-full .card3d-ar { bottom: 56px; color: #fff; border-color: rgba(255, 255, 255, .5); }
-.card3d-stage.is-full .card3d-fx { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.card3d-stage.is-full .card3d-fx { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .card3d-stage.is-full .card3d-sound {
     display: block; position: absolute; top: max(14px, env(safe-area-inset-top)); right: 74px; height: 48px; padding: 0 16px;
     border: 0; border-radius: 24px; background: rgba(255, 255, 255, .12); color: #fff; font-family: var(--ff-pixel); font-size: .85rem;

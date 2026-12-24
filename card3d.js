@@ -54,7 +54,7 @@
         last = now;
         const before = p;
         p = open ? Math.min(1, p + d) : Math.max(0, p - d);
-        if (open && before < 0.55 && p >= 0.55) sparkle();
+        if (open && before < 0.3 && p >= 0.3) sparkle();
         draw();
         if (open || p < 0.4) fitCamera(open); // 閉じるときは、細くなってから近づく
         raf = p === (open ? 1 : 0) ? 0 : requestAnimationFrame(step);
@@ -92,14 +92,9 @@
     }, { passive: true });
     mv.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') touched = true; });
 
-    // ---- 演出2：開いた瞬間に、六角形・きらめき・A/U/G/C がドット絵風に舞う（約1.5秒） ----
-    const PX = 3; // ドットの大きさ
-    const COLORS = ['#3f9bff', '#ff6fae', '#7ccb45', '#ffd23f']; // A・U・G・C の宝石の色
-    const SHAPES = [ // 各行を2進数で表したドット絵（A・U・G・C・六角形・きらめき）
-        ['01110', '10001', '11111', '10001', '10001'], ['10001', '10001', '10001', '10001', '01110'],
-        ['01111', '10000', '10011', '10001', '01111'], ['01111', '10000', '10000', '10000', '01111'],
-        ['00100', '01110', '11111', '11111', '11111', '01110', '00100'], ['00100', '00100', '11011', '00100', '00100'],
-    ];
+    // ---- 演出2：開くときに、カードの後ろから金箔のかけらがふわっと舞う（約3秒） ----
+    // 薄い箔が回転しながら光を受けてちらっと光る。イラストに重ならないよう、カードの後ろに描く
+    const FOIL = [[236, 178, 84], [255, 214, 138], [206, 122, 52], [240, 80, 160]]; // 金・淡い金・銅・ピンク（カードの箔の色）
     let bits = [], fxRaf = 0;
     function stopSparkle() {
         cancelAnimationFrame(fxRaf);
@@ -109,28 +104,55 @@
     function sparkle() {
         if (!full || reduce.matches) return;
         stopSparkle();
-        const w = canvas.width = Math.ceil(stage.clientWidth / PX), h = canvas.height = Math.ceil(stage.clientHeight / PX);
-        const n = w < 200 ? 28 : 44, spread = Math.min(w, h * 1.5);
-        for (let i = 0; i < n; i++) {
-            const a = Math.random() * Math.PI * 2, v = (0.35 + Math.random() * 0.65) * spread * 0.62;
-            const kind = i % 3 === 0 ? (i / 3) % 4 : i % 3 === 1 ? 4 : 5;
-            bits.push({ x: w / 2 + Math.cos(a) * spread * 0.12, y: h / 2 + Math.sin(a) * h * 0.12, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.75,
-                shape: SHAPES[kind], color: COLORS[kind < 4 ? kind : i % 4], life: 0.9 + Math.random() * 0.6, phase: Math.random() });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), w = stage.clientWidth, h = stage.clientHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        const c = canvas.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+        const cardW = Math.min(w * 0.9, h * 1.05), cardH = cardW * 0.7; // 開いたカードのおおよその大きさ
+        for (let i = 0, n = w < 600 ? 90 : 120; i < n; i++) {
+            const a = rnd(0, Math.PI * 2), near = Math.random() ** 2.2; // near：手前にある（大きい）かけらほど少ない
+            bits.push({
+                x: w / 2 + Math.cos(a) * cardW * 0.4, y: h / 2 + Math.sin(a) * cardH * 0.4,
+                vx: Math.cos(a) * rnd(0.12, 0.42) * cardW, vy: Math.sin(a) * rnd(0.12, 0.5) * Math.max(cardH, h * 0.6) - 24,
+                size: 0.9 + near * 4.4, ratio: rnd(0.45, 1), color: FOIL[Math.random() < 0.12 ? 3 : i % 3],
+                turn: rnd(0, 6.28), spin: rnd(-1.2, 1.2), flip: rnd(0, 6.28), flipV: rnd(2, 5),
+                sway: rnd(4, 14), swayV: rnd(0.8, 1.8), fall: rnd(6, 16) * (0.6 + near), delay: rnd(0, 0.35), life: rnd(1.7, 2.9),
+            });
         }
-        const c = canvas.getContext('2d'), t0 = performance.now();
+        const t0 = performance.now();
         fxRaf = requestAnimationFrame(function frame(now) {
-            const t = Math.max(0, now - t0) / 1000;
+            const time = Math.max(0, now - t0) / 1000;
+            c.setTransform(dpr, 0, 0, dpr, 0, 0);
             c.clearRect(0, 0, w, h);
             let alive = false;
             for (const b of bits) {
+                const t = time - b.delay;
                 if (t >= b.life) continue;
                 alive = true;
-                const k = 1 - Math.pow(1 - t / b.life, 3); // 勢いよく出て、ふわっと止まる
-                const left = 1 - t / b.life;
-                if (left < 0.35 && Math.floor((t + b.phase) * 14) % 2) continue; // 消えぎわに点滅
-                const x = Math.round(b.x + b.vx * k * 0.8), y = Math.round(b.y + b.vy * k * 0.8 + 14 * t * t);
-                c.fillStyle = b.color;
-                b.shape.forEach((row, ry) => { for (let rx = 0; rx < row.length; rx++) if (row[rx] === '1') c.fillRect(x + rx - 2, y + ry - 2, 1, 1); });
+                if (t < 0) continue;
+                const k = 1 - Math.exp(-2.6 * t); // はじめだけ勢いがあり、すぐ空気に乗って漂う
+                const x = b.x + b.vx * k + Math.sin(t * b.swayV + b.turn) * b.sway * k, y = b.y + b.vy * k + b.fall * t * t;
+                const tilt = Math.cos(b.flip + b.flipV * t); // 箔の向き。正面を向いた瞬間に強く光る
+                const glint = Math.pow(Math.abs(tilt), 10), u = t / b.life;
+                const fade = Math.min(1, t * 6) * (1 - u * u);
+                const [r, g, bl] = b.color.map(v => Math.round(v + (255 - v) * glint * 0.35));
+                c.save();
+                c.translate(x, y);
+                if (glint > 0.5 && b.size > 2) { // 光った瞬間だけ、ごく淡くにじむ
+                    const R = b.size * 5, halo = c.createRadialGradient(0, 0, 0, 0, 0, R);
+                    halo.addColorStop(0, `rgba(${b.color},${0.34 * glint * fade})`);
+                    halo.addColorStop(1, `rgba(${b.color},0)`);
+                    c.fillStyle = halo;
+                    c.fillRect(-R, -R, R * 2, R * 2);
+                }
+                c.rotate(b.turn + b.spin * t);
+                c.scale(1, Math.max(0.12, Math.abs(tilt)));
+                c.fillStyle = `rgba(${r},${g},${bl},${(0.35 + 0.65 * glint) * fade})`;
+                const s = b.size, q = s * b.ratio; // ちぎれた箔のような、いびつな四角形
+                c.beginPath();
+                c.moveTo(-s, -q * 0.6); c.lineTo(s * 0.5, -q); c.lineTo(s, q * 0.5); c.lineTo(-s * 0.4, q);
+                c.closePath();
+                c.fill();
+                c.restore();
             }
             if (alive) fxRaf = requestAnimationFrame(frame); else stopSparkle();
         });
