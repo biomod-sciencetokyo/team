@@ -616,7 +616,7 @@ body {
         rgba(14,26,71,0.84);
 }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--stripes); }
-.hero-inner { position: relative; z-index: 2; padding-top: calc(var(--nav-h) + 40px); padding-bottom: 150px; }
+.hero-inner { position: relative; z-index: 2; padding-top: calc(var(--nav-h) + 40px); padding-bottom: 72px; }
 .hero-logo { width: min(420px, 78vw); filter: brightness(0) invert(1); opacity: .95; margin-bottom: 2.2rem; }
 .hero-eyebrow {
     display: flex; align-items: center; gap: .9em; margin-bottom: 1.2rem;
@@ -631,19 +631,6 @@ body {
     color: var(--sub-soft);
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
-/* 下部の実績カード */
-.hero-stats {
-    position: absolute; z-index: 2; left: 0; right: 0; bottom: 36px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1100px;
-}
-.hero-stat {
-    padding: 16px 20px; border-radius: 16px;
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.hero-stat-num { display: block; font-family: var(--ff-en); font-weight: 700; font-size: 1.6rem; line-height: 1.1; letter-spacing: .02em; }
-.hero-stat-num.is-gold { color: var(--gold-light); }
-.hero-stat-label { display: block; margin-top: 4px; font-size: .8rem; color: rgba(255,255,255,0.75); letter-spacing: .08em; }
 .hero-scroll {
     position: absolute; z-index: 2; right: 28px; bottom: 36px; writing-mode: vertical-rl;
     font-family: var(--ff-en); font-size: .7rem; letter-spacing: .3em; color: rgba(255,255,255,0.7);
@@ -651,14 +638,10 @@ body {
 }
 .hero-scroll::after { content: ""; width: 1px; height: 60px; background: rgba(255,255,255,0.7); animation: scrollDown 2s infinite ease-in-out; }
 @media (max-width: 991.98px) {
-    .hero-stats { position: relative; bottom: auto; margin: -110px auto 40px; }
-    .hero-inner { padding-bottom: 140px; }
+    .hero-inner { padding-bottom: 64px; }
     .hero-scroll { display: none; }
 }
 @media (max-width: 575.98px) {
-    .hero-stats { grid-template-columns: 1fr; gap: 10px; }
-    .hero-stat { display: flex; align-items: baseline; gap: 12px; padding: 12px 16px; }
-    .hero-stat-label { margin: 0; }
     .hero-actions .btn-sb { flex: 1 1 100%; }
 }
 
@@ -1112,10 +1095,6 @@ body.is-top-page .site-header:not(.is-scrolled) .site-nav { border-top-color: rg
     -webkit-mask: var(--l1) center / 100% 100% no-repeat; mask: var(--l1) center / 100% 100% no-repeat;
 }
 
-.hero-stat-num { font-size: 1.4rem; }
-@media (max-width: 1199.98px) { .hero-stat-label { font-size: .74rem; } }
-@media (max-width: 991.98px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 575.98px) { .hero-stats { grid-template-columns: 1fr; } .hero-stat { flex-wrap: wrap; } }
 
 /* ---- キャラクター：姫の隠しページへの入口（2026 Wikiと同じ仕掛け） ---- */
 .princess-secret { position: relative; display: block; cursor: pointer; color: inherit; text-decoration: none; }
@@ -2012,3 +1991,63 @@ a:focus-visible, button:focus-visible, .nav-link:focus-visible { outline: 3px so
     .footer-menu a, .footer-contact a { display: inline-block; padding: 7px 0; }
     .page-hero-crumb a { display: inline-block; padding: 8px 4px; margin: -8px -4px; }
 }
+
+/* =====================================================================
+   ページ全体の流れ（スクロールしたときの見え方。PC・スマホ共通）
+   ===================================================================== */
+
+/* 見出しや短い説明が、1文字だけ次の行に落ちないようにする */
+.sec-sub, .photo-tile-catch, .hero-title, .award-project-sub { text-wrap: balance; word-break: auto-phrase; }
+.card3d-stage model-viewer::part(default-progress-bar) { display: none; }
+
+/* 写真は下から幕が開くように、文章は少し下から出す */
+.js-motion .rv-photo { clip-path: inset(100% 0 0 0 round 18px); transition: clip-path .9s cubic-bezier(.2, .8, .2, 1); }
+.js-motion .rv-photo.is-in { clip-path: inset(0 0 0 0 round 18px); }
+.js-motion .chara-visual.rv-photo.is-in { clip-path: none; }
+.js-motion .rv { opacity: 0; translate: 0 28px; transition: opacity .7s ease, translate .8s cubic-bezier(.2, .8, .2, 1); }
+.js-motion .rv.is-in { opacity: 1; translate: none; }
+
+/* 下へ読み進めるあいだはヘッダーを隠し、上へ戻すと出す */
+.site-header { transition: transform .3s ease; }
+.site-header.is-away { transform: translateY(-101%); }
+/* 色の違う章が、紙を重ねるようにせり上がる。背景は最初から見せ、中身だけを動かす */
+main > section.bg-light, main > .band-blue, .site-footer { position: relative; margin-top: -28px; border-radius: 28px 28px 0 0; }
+main > section.bg-light + section.bg-light { margin-top: 0; border-radius: 0; padding-top: 24px; }
+main > section.bg-light.fade-in-section { opacity: 1; transform: none; }
+main > section.bg-light.fade-in-section > .container { opacity: 0; translate: 0 40px; transition: opacity .6s ease-out, translate .7s ease-out; }
+main > section.bg-light.fade-in-section.is-visible > .container { opacity: 1; translate: none; }
+
+/* 4つの班：PCは4枚を横一列、スマホとタブレットは大きなカードが順番に積み重なる */
+.photo-tile-catch { display: block; margin-top: 8px; font-size: .92rem; font-weight: 700; line-height: 1.6; }
+@media (max-width: 991.98px) {
+    .pile { display: block; margin: 0; }
+    .pile > * { position: sticky; top: calc(20px + var(--n, 0) * 14px); width: 100%; max-width: 100%; padding: 0; margin: 0 0 18px; }
+    .pile .photo-tile { display: block; aspect-ratio: auto; height: min(58vh, 440px); border-radius: 24px; transform-origin: 50% 0; box-shadow: 0 -10px 30px -14px rgba(14, 26, 71, .55), inset 0 1px 0 rgba(255, 255, 255, .28); }
+    .pile .photo-tile-body { left: clamp(26px, 4vw, 48px); right: clamp(26px, 4vw, 48px); bottom: clamp(26px, 4vw, 44px); }
+    .pile .photo-tile-en { font-size: clamp(2.8rem, 14vw, 4rem); letter-spacing: .02em; }
+    .pile .photo-tile-catch { display: block; margin-top: 8px; font-size: 1.1rem; font-weight: 700; line-height: 1.6; }
+    .pile .photo-tile-num { top: 24px; left: clamp(26px, 4vw, 48px); font-size: .85rem; }
+    .pile .px-icon { font-size: 1.6em; margin-bottom: 14px; }
+}
+
+/* 高さの低いPC画面でも、最初の画面にボタンまで収める */
+@media (min-width: 992px) and (max-height: 860px) {
+    .hero-inner { padding-top: calc(var(--nav-h) + 12px); padding-bottom: 40px; }
+    .hero-logo { width: 280px; margin-bottom: 1.2rem !important; }
+    .hero-title { font-size: clamp(2.6rem, 4.8vw, 3.8rem); }
+}
+@media (max-width: 767.98px) {
+    /* 余白を詰めて、見出しを大きく（めりはりを付ける） */
+    .section-padding { padding-top: 68px; padding-bottom: 76px; }
+    .my-block { margin-top: 72px; margin-bottom: 72px; }
+    .sec-head { margin-bottom: 2rem; }
+    .sec-title { font-size: clamp(2.3rem, 11vw, 3rem); }
+    .fade-in-section { transition-duration: .6s; }
+
+    /* SNS：3つを横1列に */
+    .sns-row { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .sns-big { flex-direction: column; justify-content: center; gap: 10px; padding: 18px 6px; text-align: center; }
+    .sns-big small { display: none; }
+    .sns-big b { font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }

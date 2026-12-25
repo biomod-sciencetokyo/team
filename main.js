@@ -37,7 +37,16 @@
                 }).observe(nav);
             }
             // スクロールしたらヘッダーをガラス風に（トップページでは最上部だけ透明）
-            const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+            // 下へ読み進めるあいだはヘッダーを隠して画面を広く使い、上へ戻すとすぐ出す
+            let lastY = window.scrollY;
+            const onScroll = () => {
+                const y = window.scrollY;
+                nav.classList.toggle('is-scrolled', y > 40);
+                if (y < 120) nav.classList.remove('is-away');
+                else if (Math.abs(y - lastY) < 8) return;
+                else nav.classList.toggle('is-away', y > lastY && !nav.contains(document.activeElement));
+                lastY = y;
+            };
             onScroll();
             window.addEventListener('scroll', onScroll, { passive: true });
         }
@@ -77,7 +86,7 @@
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.1 });
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });   // 長いセクションでも、少し見えたらすぐ表示する
 
     sections.forEach(section => observer.observe(section));
 })();
@@ -350,6 +359,28 @@ document.addEventListener('DOMContentLoaded', () => {
             requestTick();
         });
 
+        // ---- 写真やカードを、画面に入った順に1つずつ見せる ----
+        const revealIO = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('is-in'); revealIO.unobserve(e.target); }
+            });
+        }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+        document.querySelectorAll('.mosaic img, .team-photo, .chara-visual').forEach(el => { el.classList.add('rv-photo'); revealIO.observe(el); });
+        document.querySelectorAll('.team-head, .team-text, .intro-card, .news-panel, .cta-band, .official-cta, .contact-card, .chara-body').forEach(el => { el.classList.add('rv'); revealIO.observe(el); });
+
+        // ---- トップの4つの班のカードが、順番に積み重なる（スマホ・タブレット） ----
+        const pile = [...document.querySelectorAll('.pile > *')];
+        pile.forEach((el, i) => el.style.setProperty('--n', i));
+        const stacked = window.matchMedia('(max-width: 991.98px)');   // PCでは横一列に並べるので重ならない
+        if (pile.length) onFrame.push(() => {
+            pile.forEach((el, i) => {
+                const next = pile[i + 1], tile = el.firstElementChild;
+                if (!next || !stacked.matches) { tile.style.scale = ''; return; }
+                const covered = clamp(1 - (next.getBoundingClientRect().top - el.getBoundingClientRect().top) / el.offsetHeight, 0, 1);
+                tile.style.scale = (1 - covered * 0.06).toFixed(3);   // 上に重なられるほど、少し奥へ下がる
+            });
+        });
+
         // ---- 受賞メダル：画面に入ったら「実績解除」 ----
         const medalIO = new IntersectionObserver(entries => {
             entries.forEach(e => {
@@ -426,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // ---- カードの立体的な傾き（マウス操作の端末だけ） ----
         if (finePointer) {
-            document.querySelectorAll('.award-card, .photo-tile, .member-card, .sns-big, .team-photo, .chara-card').forEach(card => {
+            document.querySelectorAll('.award-card, .member-card, .sns-big, .team-photo, .chara-card').forEach(card => {
                 card.classList.add('tilt');
                 card.addEventListener('pointermove', e => {
                     const r = card.getBoundingClientRect();
