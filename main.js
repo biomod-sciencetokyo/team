@@ -47,10 +47,26 @@
         const currentPage = currentPath.substring(currentPath.lastIndexOf('/') + 1) || 'index.html';
         header.querySelectorAll('.nav-link').forEach(link => {
             const href = link.getAttribute('href');
-            link.classList.toggle('active', href.substring(href.lastIndexOf('/') + 1) === currentPage);
+            const isCurrent = href.substring(href.lastIndexOf('/') + 1) === currentPage;
+            link.classList.toggle('active', isCurrent);
+            if (isCurrent) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
         });
     });
     loadPartial('footer.html', 'footer-placeholder');
+
+    // キーボード操作の人が、毎ページのメニューを飛ばして本文へ進めるリンク（Tabキーを最初に押すと出る）
+    const main = document.querySelector('main');
+    if (main) {
+        if (!main.id) main.id = 'main';
+        main.tabIndex = -1;
+        main.style.outline = 'none';
+        const skip = document.createElement('a');
+        skip.className = 'skip-link';
+        skip.href = '#' + main.id;
+        skip.textContent = '本文へ移動';
+        skip.addEventListener('click', e => { e.preventDefault(); main.focus({ preventScroll: true }); main.scrollIntoView(); });
+        document.body.prepend(skip);
+    }
 
     // スクロールアニメーション
     const sections = document.querySelectorAll('.fade-in-section');

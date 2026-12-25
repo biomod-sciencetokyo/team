@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ページが見つかりません | BIOMOD Team Science Tokyo</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#1c3177">
+    <!-- 存在しないURLを開いたときに、GitHub Pagesが自動で表示するページ。
+         どの階層のURLでも画像やリンクが切れないよう、基準の場所を先に決める（公開サイトは /team/、手元の確認では /） -->
+    <script>
+        document.write('<base href="' + (location.pathname.indexOf('/team/') === 0 ? '/team/' : '/') + '">');
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
+    <link rel="icon" href="logo/favicon.ico" sizes="any">
+    <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Outfit:wght@500;600;700;800&family=DotGothic16&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { padding: 0; }
+        .nf { min-height: 100vh; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 40px 20px; text-align: center;
+            color: #fff; background: var(--stripes), linear-gradient(160deg, var(--sb), var(--sb-deep)); }
+        .nf-code { margin: 0; font-family: var(--ff-en); font-weight: 800; font-size: clamp(5rem, 22vw, 10rem); line-height: 1; letter-spacing: .04em; }
+        .nf img { width: 128px; height: auto; image-rendering: pixelated; }
+        .nf h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+        .nf p { margin: 0; color: rgba(255, 255, 255, .82); line-height: 1.9; }
+        .nf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+    </style>
+</head>
+
+<body>
+    <main class="nf">
+        <p class="nf-code" aria-hidden="true">404</p>
+        <img src="img/character/princess/idle.gif" alt="" width="120" height="122">
+        <h1>ページが見つかりません</h1>
+        <p>URLが変わったか、ページがなくなった可能性があります。</p>
+        <div class="nf-links">
+            <a href="index.html" class="btn-sb btn-sb-light">TOPへ戻る</a>
+            <a href="news.html" class="btn-sb btn-sb-ghost">ニュース一覧</a>
+        </div>
+    </main>
+</body>
+
+</html>
